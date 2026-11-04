@@ -3,11 +3,14 @@ import numpy as np
 import ROOT
 ROOT.gROOT.ProcessLine('#include"BBPlotter.cc"')
 ROOT.gROOT.ProcessLine('#include"ttljPlotter.cc"')
+ROOT.gROOT.ProcessLine('#include"dybPlotter.cc"')
 ROOT.Plotter.SetupStyle()
 
 p=ROOT.BBPlotter("eff")
 ttlj = ROOT.ttljPlotter("correct_ttlj wrong_ttlj unmatched_ttlj")
 ttlj_gen = ROOT.ttljPlotter("ttlj_2b")
+dyb_gen = ROOT.dybPlotter("dyb_mi+dyB_mi")
+#dyb_gen = ROOT.dybPlotter("dyb_mi+dyB_mi+dyall+ttall") # dyb_mi dyB_mi dyall ttall
 forNorm = ROOT.ttljPlotter("data mc")
 
 xsec_unc = {
@@ -25,6 +28,12 @@ xsec_unc = {
     #"aa" : [30, -30],
     "qcd" : [30, -30],
 }
+systematics_fordyb = [
+    ["_scalevariation%d" % i for i in [0, 1, 2, 3, 4, 6, 8]], # 0=(1, 1), 5=(2, 0.5), and 7=(0.5, 2)
+    ["_FSR_up", "_FSR_down"],
+] + [["_jet_scale"+updown+era for updown in ["_up", "_down"]] for era in [":2016preVFP", ":2016postVFP", ":2017", ":2018"]
+] + [["_jet_smear"+updown+era for updown in ["_up", "_down"]] for era in [":2016preVFP", ":2016postVFP", ":2017", ":2018"]
+] + [["_btagSF"+flavor+corr] for flavor in ["_h", "_l"] for corr in ["corr", "uncorr:2016preVFP", "uncorr:2016postVFP", "uncorr:2017", "uncorr:2018"]]
 systematics = [
     ["_donorm"],
     ["_noSelQ"],
@@ -35,12 +44,7 @@ systematics = [
     ["_prefireweight_up", "_prefireweight_down"],
     ["_PUweight_up", "_PUweight_down"],
     ["_PUjetSF_up", "_PUjetSF_down"],
-    ["_scalevariation%d" % i for i in [0, 1, 2, 3, 4, 6, 8]], # 0=(1, 1), 5=(2, 0.5), and 7=(0.5, 2)
-    ["_FSR_up", "_FSR_down"],
-] + [["norm_"+bkgs+updown for updown in ["_up", "_down"]] for bkgs in xsec_unc.keys()
-] + [["_jet_scale"+updown+era for updown in ["_up", "_down"]] for era in [":2016preVFP", ":2016postVFP", ":2017", ":2018"]
-] + [["_jet_smear"+updown+era for updown in ["_up", "_down"]] for era in [":2016preVFP", ":2016postVFP", ":2017", ":2018"]
-] + [["_btagSF"+flavor+corr] for flavor in ["_h", "_l"] for corr in ["corr", "uncorr:2016preVFP", "uncorr:2016postVFP", "uncorr:2017", "uncorr:2018"]]
+] + systematics_fordyb + [["norm_"+bkgs+updown for updown in ["_up", "_down"]] for bkgs in xsec_unc.keys()]
 
 def calc(a0,a1,a2,a3):
     N=a0+a1+a2+a3
@@ -116,7 +120,7 @@ def calcWithCov_withLR(fcs, fps, fms, fc_stat, fp_stat, fm_stat):
     vector1 = np.array([vectors[0][1], vectors[1][1]]) * values[1] ** 0.5
     print("stat vect0", vector0)
     print("stat vect1", vector1)
-    print(np.outer(vector0, vector0) + np.outer(vector1, vector1))
+    print(np.outer(vector0, vector0) + np.outer(vector1, vector1), "\n")
 
     cov += cov_stat
     if len(fcs) == 1: return nominal, cov_stat, cov
@@ -185,17 +189,19 @@ def GetAccuracy_withLR(ientry, channel, chargeBin="", option=""):
     nominal, cov_stat, cov = calcWithCov_withLR(fcs, fps, fms, fc_stat, fp_stat, fm_stat)
     return nominal, cov_stat, cov
 
-def GetTrueAccuracy_withLR(channel, chargeBin="", option=""):
+def GetTrueAccuracy_withLR(gen_plotter, channel, chargeBin="", option=""):
     allsysts = [[""]]
-    if "syst" in option: allsysts = allsysts + systematics # Nominal first
+    if "syst" in option:
+        if isinstance(gen_plotter, ROOT.ttljPlotter): allsysts = allsysts + systematics # Nominal first
+        else: allsysts = allsysts + systematics_fordyb
 
     ap, am, stat_ep, stat_em, ep, em = 0, 0, -1, -1, 0, 0
     for systs in range(len(allsysts)):
         syst_ep_bigger, syst_em_bigger = 0, 0
         for syst in allsysts[systs]:
             suffix = "" if "norm" in syst or "lumi" in syst or syst == "" else "suffix:"+syst
-            hp = ttlj_gen.GetHist(0, channel+"/genBCharge"+chargeBin+"_L[pm]", suffix)
-            hm = ttlj_gen.GetHist(0, channel+"/genbCharge"+chargeBin+"_L[pm]", suffix)
+            hp = gen_plotter.GetHist(0, channel+"/genBCharge"+chargeBin+"_L[pm]", suffix)
+            hm = gen_plotter.GetHist(0, channel+"/genbCharge"+chargeBin+"_L[pm]", suffix)
             hp.Scale(1. / hp.Integral())
             hm.Scale(1. / hm.Integral())
 
@@ -224,9 +230,11 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gdata = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
     gsim = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
     gtrue = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
+    gtrue2 = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
     gdata_tot_unc = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
     gsim_tot_unc = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
     gtrue_tot_unc = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
+    gtrue2_tot_unc = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
 
     chBins = ["_[0-3]", "_0", "_1", "_2", "_3", "_4", "_5"]
     ptBins = ["_pt0", "_pt1", "_pt2", "_pt3", "_pt4"]
@@ -272,12 +280,23 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
             alphas_error[j] *= 1. / (value[j])
             betas_error[j] *= 1. / (1 - value[j])
 
-        value, stat_e, e = GetTrueAccuracy_withLR(channel, chargeBin, option)
+        value, stat_e, e = GetTrueAccuracy_withLR(ttlj_gen, channel, chargeBin, option)
         for j in range(2):
             gtrue[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.3)
             gtrue[j].SetPointError(i, stat_e[j], 0)
             gtrue_tot_unc[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.3)
             gtrue_tot_unc[j].SetPointError(i, e[j], 0)
+
+        channel_dyb = ""
+        if "[em]" in channel: channel_dyb = "[em]"+channel
+        elif "e" in channel: channel_dyb = "e"+channel
+        elif "m" in channel: channel_dyb = "m"+channel
+        value, stat_e, e = GetTrueAccuracy_withLR(dyb_gen, channel_dyb, chargeBin, option)
+        for j in range(2):
+            gtrue2[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.2)
+            gtrue2[j].SetPointError(i, stat_e[j], 0)
+            gtrue2_tot_unc[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.2)
+            gtrue2_tot_unc[j].SetPointError(i, e[j], 0)
 
         print("alpha ratio : ", alphas, "+-", alphas_error, ", (1-alpha) ratio : ", betas, "+-", betas_error)
 
@@ -358,6 +377,7 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     leg.AddEntry(gdata[0], "data")
     leg.AddEntry(gsim[0], "simulation")
     leg.AddEntry(gtrue[0], "simulation (truth)")
+    leg.AddEntry(gtrue2[0], "simulation (truth DY+b)")
     leg.SetBorderSize(0)
     leg.Draw()
 
@@ -397,6 +417,18 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gtrue[1].SetLineColor(4)
     gtrue[1].Draw("same p")
 
+    gtrue2[0].SetMarkerStyle(20)
+    gtrue2[0].SetMarkerSize(0.6)
+    gtrue2[0].SetMarkerColor(418)
+    gtrue2[0].SetLineColor(418)
+    gtrue2[0].Draw("same p")
+
+    gtrue2[1].SetMarkerStyle(24)
+    gtrue2[1].SetMarkerSize(0.6)
+    gtrue2[1].SetMarkerColor(418)
+    gtrue2[1].SetLineColor(418)
+    gtrue2[1].Draw("same p")
+
     # For stat+syst uncertainties
     gdata_tot_unc[0].SetMarkerStyle(20)
     gdata_tot_unc[0].SetMarkerSize(0.8)
@@ -433,6 +465,18 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gtrue_tot_unc[1].SetMarkerColor(4)
     gtrue_tot_unc[1].SetLineColor(4)
     gtrue_tot_unc[1].Draw("same p")
+
+    gtrue2_tot_unc[0].SetMarkerStyle(20)
+    gtrue2_tot_unc[0].SetMarkerSize(0.6)
+    gtrue2_tot_unc[0].SetMarkerColor(418)
+    gtrue2_tot_unc[0].SetLineColor(418)
+    gtrue2_tot_unc[0].Draw("same p")
+
+    gtrue2_tot_unc[1].SetMarkerStyle(24)
+    gtrue2_tot_unc[1].SetMarkerSize(0.6)
+    gtrue2_tot_unc[1].SetMarkerColor(418)
+    gtrue2_tot_unc[1].SetLineColor(418)
+    gtrue2_tot_unc[1].Draw("same p")
 
     # From DrawPreliminary() in Plotter.cc
     latex = ROOT.TLatex()
@@ -476,7 +520,7 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     nametag = ""
     if tag != "": nametag = nametag+"_"+tag
     if option != "": nametag = nametag+"_"+option
-    c.SaveAs("Accuracies"+nametag+".png")
+    #c.SaveAs("Accuracies"+nametag+".png")
     c.SaveAs("Accuracies"+nametag+".pdf")
 
     return c

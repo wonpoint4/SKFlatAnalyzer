@@ -860,17 +860,6 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
   FillHist(prefix+hprefix+"costhetaRecoil_nobch"+suffix, dimass, fabs(bcharge), costhetaRecoil_nobch, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 10,0,1);
   FillHist(prefix+hprefix+"costhetaCS"+suffix, dimass, dirap, costhetaCS, map_weight, afb_mbinnum,(double*)afb_mbin, afb_ybinnum,(double*)afb_ybin, 20,-1,1);
 
-  if(IsNominalRun){
-    // bJetEnergyCorrection (BjetRegression)?
-    bjets.at(0) *= bjets.at(0).BJetNNCorrection();
-    Jet* jet0_Breg = &bjets.at(0);
-    double costhetaRecoil_Breg = GetCosThetaRecoil(lepton0, lepton1, jet0_Breg, bcharge);
-    FillHist(prefix+hprefix+"costhetaRecoil_Breg"+suffix, dimass, fabs(bcharge), costhetaRecoil_Breg, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
-    FillHist(prefix+hprefix+"costhetaRecoil_Breg_fine"+suffix, dimass, fabs(bcharge), costhetaRecoil_Breg, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 100,-1,1);
-    FillHist(prefix+hprefix+"costhetaRecoil_dBreg"+suffix, costhetaRecoil - costhetaRecoil_Breg, map_weight, 400,-2,2);
-    FillHist(prefix+hprefix+"costhetaRecoil_dBreg_2D"+suffix, costhetaRecoil, costhetaRecoil - costhetaRecoil_Breg, map_weight, 20,-1,1, 400,-2,2);
-  }
-
   if(fabs(jet0->Eta()) < 0.3){
     FillHist(prefix+hprefix+"ZbdR_beta0p3"+suffix, (*lepton0 + *lepton1).DeltaR(*jet0), map_weight, 200,0,10);
     FillHist(prefix+hprefix+"ZbdPhi_beta0p3"+suffix, (*lepton0 + *lepton1).DeltaPhi(*jet0), map_weight, 128,-3.2,3.2);
@@ -1067,6 +1056,64 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
       FillHist(Form(prefix_nPV+"bCharge%d"+suffix, i-1), (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
       FillHist(prefix_nPV+"bChargebin"+suffix, LHAPDF::sgn(bcharge) * (i - 0.5), map_weight, 12,-6,6);
       FillHist(prefix_nPV+"bChargeAbsbin"+suffix, i - 0.5, map_weight, 6,0,6);
+    }
+  }
+
+  if(IsDYSample || IsTTSample){
+    map_weight = map_weight * (1. / bchargeSF); // roll-back bChargeSF
+    Gen* gen_b = NULL;
+    double dR = 0.4;
+    unsigned int gen_b_num = 0;
+    for(unsigned int i=0; i<gens.size(); i++){
+      if(!gens.at(i).isPrompt()) continue;
+      if(!gens.at(i).isHardProcess()) continue;
+      if(gens.at(i).DeltaR(*jet0) > 0.4) continue;
+      gen_b_num++;
+      //if(fabs(gens.at(i).PID()) != 5) continue;
+      if(gens.at(i).DeltaR(*jet0) > dR) continue;
+      gen_b = &gens.at(i);
+      dR = gen_b->DeltaR(*jet0);
+    }
+
+    int gen_b_PID = (gen_b? gen_b->PID(): 0);
+    FillHist(prefix+hprefix+"genb_num"+suffix, gen_b_num, map_weight, 10,0,10);
+    FillHist(prefix+hprefix+"genb_PID"+suffix, gen_b_PID, map_weight, 100,-50,50);
+    if(!gen_b) return;
+    FillHist(prefix+hprefix+"genb_dpt"+suffix, jet0->Pt() - gen_b->Pt(), map_weight, 400,-100,100);
+    FillHist(prefix+hprefix+"genb_dptRatio"+suffix, (jet0->Pt() - gen_b->Pt()) / gen_b->Pt(), map_weight, 500,-5,5);
+    FillHist(prefix+hprefix+"genb_dR"+suffix, dR, map_weight, 100,0,0.5);
+    FillHist(prefix+hprefix+"genb_pt"+suffix, gen_b->Pt(), map_weight, 400,0,200);
+    FillHist(prefix+hprefix+"genb_eta"+suffix, gen_b->Eta(), map_weight, 60,-3,3);
+    FillHist(prefix+hprefix+"genb_phi"+suffix, gen_b->Phi(), map_weight, 64,-3.2,3.2);
+    FillHist(prefix+hprefix+"genbjet_pt"+suffix, jet0->Pt(), map_weight, 400,0,200);
+    FillHist(prefix+hprefix+"genbjet_eta"+suffix, jet0->Eta(), map_weight, 60,-3,3);
+    FillHist(prefix+hprefix+"genbjet_phi"+suffix, jet0->Phi(), map_weight, 64,-3.2,3.2);
+    FillHist(prefix+hprefix+"genbjet_partonFlavor"+suffix, jet0->partonFlavour(), map_weight, 20,-10,10);
+    FillHist(prefix+hprefix+"genbjet_hadronFlavor"+suffix, jet0->hadronFlavour(), map_weight, 20,-10,10);
+    FillHist(prefix+hprefix+"genb_PID_bjet_partonFlavor"+suffix, gen_b_PID, jet0->partonFlavour(), map_weight, 100,-50,50, 20,-10,10);
+    if(fabs(gen_b->PID()) != 5) return;
+
+    TString gen_b_prefix = (gen_b->PID() > 0? "genb": "genB");
+    TString cos_suffix = (fabs(costhetaRecoil) > 0.9? "_Lp": "_Lm");
+    FillHist(prefix+hprefix+gen_b_prefix+"partonFlavor"+suffix, jet0->partonFlavour(), map_weight, 20,-10,10);
+    FillHist(prefix+hprefix+gen_b_prefix+"hadronFlavor"+suffix, jet0->hadronFlavour(), map_weight, 20,-10,10);
+    FillHist(prefix+hprefix+gen_b_prefix+"Charge"+cos_suffix+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+    FillHist(prefix_nPV+gen_b_prefix+"Charge"+cos_suffix+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+    if(jet0->Pt() < 40) FillHist(prefix+hprefix+gen_b_prefix+"Charge_pt0"+cos_suffix+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+    else if(jet0->Pt() < 55) FillHist(prefix+hprefix+gen_b_prefix+"Charge_pt1"+cos_suffix+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+    else if(jet0->Pt() < 80) FillHist(prefix+hprefix+gen_b_prefix+"Charge_pt2"+cos_suffix+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+    else if(jet0->Pt() < 120) FillHist(prefix+hprefix+gen_b_prefix+"Charge_pt3"+cos_suffix+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+    else FillHist(prefix+hprefix+gen_b_prefix+"Charge_pt4"+cos_suffix+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+    for(unsigned int i=1; i<afb_chbinnum+1; i++){
+      if(afb_chbin[i-1] < abs(bcharge) && abs(bcharge) < afb_chbin[i]){
+        FillHist(Form(prefix+hprefix+gen_b_prefix+"Charge%d"+cos_suffix+suffix, i-1), (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+        FillHist(Form(prefix_nPV+gen_b_prefix+"Charge%d"+cos_suffix+suffix, i-1), (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+        if(jet0->Pt() < 40) FillHist(Form(prefix+hprefix+gen_b_prefix+"Charge%d_pt0"+cos_suffix+suffix, i-1), (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+        else if(jet0->Pt() < 55) FillHist(Form(prefix+hprefix+gen_b_prefix+"Charge%d_pt1"+cos_suffix+suffix, i-1), (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+        else if(jet0->Pt() < 80) FillHist(Form(prefix+hprefix+gen_b_prefix+"Charge%d_pt2"+cos_suffix+suffix, i-1), (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+        else if(jet0->Pt() < 120) FillHist(Form(prefix+hprefix+gen_b_prefix+"Charge%d_pt3"+cos_suffix+suffix, i-1), (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+        else FillHist(Form(prefix+hprefix+gen_b_prefix+"Charge%d_pt4"+cos_suffix+suffix, i-1), (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+      }
     }
   }
 }
