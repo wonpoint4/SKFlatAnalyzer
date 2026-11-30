@@ -271,7 +271,7 @@ if __name__ == "__main__":
 
     xmin = 0.2255;
     xmax = 0.2415;
-    vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_cos0p9", group_separators=[6, 8, 12], layout_mode='outside', second_theory=True, width=8, height=6)
+    #vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_cos0p9", group_separators=[6, 8, 12], layout_mode='outside', second_theory=True, width=8, height=6)
 
     results_won = [
         ["LEP $A_{FB}^{0,l}$", 0.23099, 0.00053, 'black', 'o', True],
@@ -300,3 +300,47 @@ if __name__ == "__main__":
     xmin = 0.224;
     xmax = 0.242;
     #vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_costhetas", group_separators=[6, 8, 12, 15, 18], layout_mode='outside', second_theory=True, width=8, height=6)
+
+    results_won = [
+        ["ee 2016a",         0.22479, 0.01232, 'blue', 'o', True],
+        ["ee 2016b",         0.24903, 0.01331, 'blue', 'o', True],
+        ["ee 2017",          0.23100, 0.00802, 'blue', 'o', True],
+        ["ee 2018",          0.23294, 0.00684, 'blue', 'o', True],
+        ["ee Run 2",         0.23074, 0.00468, 'blue', 'o', True],
+        ["$\mu\mu$ 2016a",   0.23500, 0.00919, '#228B22', 'o', True],
+        ["$\mu\mu$ 2016b",   0.23784, 0.00942, '#228B22', 'o', True],
+        ["$\mu\mu$ 2017",    0.24296, 0.00654, '#228B22', 'o', True],
+        ["$\mu\mu$ 2018",    0.23734, 0.00540, '#228B22', 'o', True],
+        ["$\mu\mu$ Run 2",   0.23754, 0.00364,  '#228B22', 'o', True],
+        ["$\ell\ell$ 2016a", 0.22997, 0.00757, 'black', 'o', True],
+        ["$\ell\ell$ 2016b", 0.23636, 0.00796, 'black', 'o', True],
+        ["$\ell\ell$ 2017",  0.23714, 0.00513, 'black', 'o', True],
+        ["$\ell\ell$ 2018",  0.23498, 0.00432, 'black', 'o', True],
+        ["$\ell\ell$ Run 2", 0.23495, 0.00292, 'black', 'o', True],
+    ]
+
+    xmin = 0.21;
+    xmax = 0.263;
+    vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_eras_0p9", group_separators=[4, 5, 9, 10, 14], layout_mode='outside', second_theory=True, width=8, height=6)
+
+    results_won = [
+        ["ee 2016a",         0.22446, 0.01148, 'blue', 'o', True],
+        ["ee 2016b",         0.24219, 0.01222, 'blue', 'o', True],
+        ["ee 2017",          0.22771, 0.00736, 'blue', 'o', True],
+        ["ee 2018",          0.23173, 0.00628, 'blue', 'o', True],
+        ["ee Run 2",         0.22930, 0.00433, 'blue', 'o', True],
+        ["$\mu\mu$ 2016a",   0.23298, 0.00835, '#228B22', 'o', True],
+        ["$\mu\mu$ 2016b",   0.23484, 0.00857, '#228B22', 'o', True],
+        ["$\mu\mu$ 2017",    0.23749, 0.00593, '#228B22', 'o', True],
+        ["$\mu\mu$ 2018",    0.23456, 0.00486, '#228B22', 'o', True],
+        ["$\mu\mu$ Run 2",   0.23369, 0.00328,  '#228B22', 'o', True],
+        ["$\ell\ell$ 2016a", 0.22774, 0.00693, 'black', 'o', True],
+        ["$\ell\ell$ 2016b", 0.23306, 0.00725, 'black', 'o', True],
+        ["$\ell\ell$ 2017",  0.23240, 0.00468, 'black', 'o', True],
+        ["$\ell\ell$ 2018",  0.23309, 0.00390, 'black', 'o', True],
+        ["$\ell\ell$ Run 2", 0.23211, 0.00263, 'black', 'o', True],
+    ]
+
+    xmin = 0.21;
+    xmax = 0.263;
+    vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_eras_1p0", group_separators=[4, 5, 9, 10, 14], layout_mode='outside', second_theory=True, width=8, height=6)

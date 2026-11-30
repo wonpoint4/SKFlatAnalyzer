@@ -9,8 +9,8 @@ ROOT.Plotter.SetupStyle()
 p=ROOT.BBPlotter("eff")
 ttlj = ROOT.ttljPlotter("correct_ttlj wrong_ttlj unmatched_ttlj")
 ttlj_gen = ROOT.ttljPlotter("ttlj_2b")
-dyb_gen = ROOT.dybPlotter("dyb_mi+dyB_mi")
-#dyb_gen = ROOT.dybPlotter("dyb_mi+dyB_mi+dyall+ttall") # dyb_mi dyB_mi dyall ttall
+dyb_gen = ROOT.dybPlotter("dyb_mi+dyB_mi", "dybAnalyzer_backup")
+#dyb_gen = ROOT.dybPlotter("dyb_mi+dyB_mi+dyall+ttall", "dybAnalyzer_backup") # dyb_mi dyB_mi dyall ttall
 forNorm = ROOT.ttljPlotter("data mc")
 
 xsec_unc = {
@@ -260,9 +260,9 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
         betas_error = []
         value, cov_stat, cov = GetAccuracy_withLR(0, channel, chargeBin, option)
         for j in range(2):
-            gdata[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.5)
+            gdata[j].SetPoint(i, value[j], i + 0.4 * (1 - j) + 0.3)
             gdata[j].SetPointError(i, cov_stat[j][j]**0.5, 0)
-            gdata_tot_unc[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.5)
+            gdata_tot_unc[j].SetPoint(i, value[j], i + 0.4 * (1 - j) + 0.3)
             gdata_tot_unc[j].SetPointError(i, cov[j][j]**0.5, 0)
             alphas.append(value[j])
             betas.append(1 - value[j])
@@ -271,9 +271,9 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
 
         value, cov_stat, cov = GetAccuracy_withLR(1, channel, chargeBin, option)
         for j in range(2):
-            gsim[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.4)
+            gsim[j].SetPoint(i, value[j], i + 0.4 * (1 - j) + 0.28)
             gsim[j].SetPointError(i, cov_stat[j][j]**0.5, 0)
-            gsim_tot_unc[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.4)
+            gsim_tot_unc[j].SetPoint(i, value[j], i + 0.4 * (1 - j) + 0.28)
             gsim_tot_unc[j].SetPointError(i, cov[j][j]**0.5, 0)
             alphas[j] *= 1. / value[j]
             betas[j] *= 1. / (1 - value[j])
@@ -282,9 +282,9 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
 
         value, stat_e, e = GetTrueAccuracy_withLR(ttlj_gen, channel, chargeBin, option)
         for j in range(2):
-            gtrue[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.3)
+            gtrue[j].SetPoint(i, value[j], i + 0.4 * (1 - j) + 0.26)
             gtrue[j].SetPointError(i, stat_e[j], 0)
-            gtrue_tot_unc[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.3)
+            gtrue_tot_unc[j].SetPoint(i, value[j], i + 0.4 * (1 - j) + 0.26)
             gtrue_tot_unc[j].SetPointError(i, e[j], 0)
 
         channel_dyb = ""
@@ -293,19 +293,27 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
         elif "m" in channel: channel_dyb = "m"+channel
         value, stat_e, e = GetTrueAccuracy_withLR(dyb_gen, channel_dyb, chargeBin, option)
         for j in range(2):
-            gtrue2[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.2)
+            gtrue2[j].SetPoint(i, value[j], i + 0.4 * (1 - j) + 0.24)
             gtrue2[j].SetPointError(i, stat_e[j], 0)
-            gtrue2_tot_unc[j].SetPoint(i, value[j], 2 * i + 1 - j + 0.2)
+            gtrue2_tot_unc[j].SetPoint(i, value[j], i + 0.4 * (1 - j) + 0.24)
             gtrue2_tot_unc[j].SetPointError(i, e[j], 0)
 
         print("alpha ratio : ", alphas, "+-", alphas_error, ", (1-alpha) ratio : ", betas, "+-", betas_error)
 
     c = ROOT.gROOT.MakeDefCanvas()
-    c.SetLeftMargin(0.2)
-    c.SetRightMargin(0.05)
-    c.SetBottomMargin(0.1)
+    pad1 = ROOT.TPad("pad1", "Accuracy",     0.0, 0.0, 0.7, 1.0)
+    pad2 = ROOT.TPad("pad2", "Scale Factor", 0.7, 0.0, 1.0, 1.0)
+    pad1.SetLeftMargin(0.1)
+    pad1.SetRightMargin(0.01)
+    pad1.SetBottomMargin(0.1)
+    pad2.SetLeftMargin(0.01)
+    pad2.SetRightMargin(0.08)
+    pad2.SetBottomMargin(0.1)
+    pad1.Draw()
+    pad2.Draw()
 
-    hframe = ROOT.TH2D("hframe", "", 100, Xrange[0], Xrange[1], len(channels) * 2 + 2, 0, len(channels) * 2 + 2);
+    pad1.cd()
+    hframe = ROOT.TH2D("hframe", "", 100, Xrange[0], Xrange[1], len(channels) + 1, 0, len(channels) + 1);
     is_era_compared = True if [a for a in channels if "201[678][ab]?" in a] and [a for a in channels if "2018" in a] else False
     is_lep_compared = True if [a for a in channels if "[em]" in a] and [a for a in channels if "e201" in a] else False
     #is_nPV_compared = True if [a for a in channels if "Run2s" in a] and [a for a in channels if "2018" in a] else False
@@ -364,8 +372,7 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
             elif "4" in chargeBin: alpha = "#alpha_{ #mu}"
             elif "5" in chargeBin: alpha = "#alpha_{ e}"
             else: alpha = "#alpha_{ j,"+chargeBin+"}"
-        hframe.GetYaxis().SetBinLabel(i * 2 + 1, alpha+"^{ #minus}"+title)
-        hframe.GetYaxis().SetBinLabel(i * 2 + 2, alpha+"^{ #plus}"+title)
+        hframe.GetYaxis().SetBinLabel(i + 1, alpha+"^{#pm}"+title)
 
     if is_LeftMargin_wide == True: c.SetLeftMargin(0.08)
     hframe.SetStats(0)
@@ -373,11 +380,11 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     hframe.GetXaxis().SetTitle("Accuracy")
     hframe.GetYaxis().SetLabelSize(hframe.GetYaxis().GetLabelSize() * 1.5)
 
-    leg = ROOT.TLegend(c.GetLeftMargin() + 0.01, 0.79, 0.99 - c.GetRightMargin(), 0.89)
+    leg = ROOT.TLegend(pad1.GetLeftMargin() + 0.03, 0.77, 0.99 - pad1.GetRightMargin(), 0.89)
     leg.AddEntry(gdata[0], "data")
     leg.AddEntry(gsim[0], "simulation")
     leg.AddEntry(gtrue[0], "simulation (truth)")
-    leg.AddEntry(gtrue2[0], "simulation (truth DY+b)")
+    leg.AddEntry(gtrue2[0], "simulation (truth, DY+b)")
     leg.SetBorderSize(0)
     leg.Draw()
 
@@ -386,7 +393,6 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gdata[0].SetMarkerColor(1)
     gdata[0].SetLineColor(1)
     gdata[0].Draw("same p")
-
     gdata[1].SetMarkerStyle(24)
     gdata[1].SetMarkerSize(0.8)
     gdata[1].SetMarkerColor(1)
@@ -398,7 +404,6 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gsim[0].SetMarkerColor(2)
     gsim[0].SetLineColor(2)
     gsim[0].Draw("same p")
-
     gsim[1].SetMarkerStyle(24)
     gsim[1].SetMarkerSize(0.6)
     gsim[1].SetMarkerColor(2)
@@ -410,7 +415,6 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gtrue[0].SetMarkerColor(4)
     gtrue[0].SetLineColor(4)
     gtrue[0].Draw("same p")
-
     gtrue[1].SetMarkerStyle(24)
     gtrue[1].SetMarkerSize(0.6)
     gtrue[1].SetMarkerColor(4)
@@ -422,7 +426,6 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gtrue2[0].SetMarkerColor(418)
     gtrue2[0].SetLineColor(418)
     gtrue2[0].Draw("same p")
-
     gtrue2[1].SetMarkerStyle(24)
     gtrue2[1].SetMarkerSize(0.6)
     gtrue2[1].SetMarkerColor(418)
@@ -435,7 +438,6 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gdata_tot_unc[0].SetMarkerColor(1)
     gdata_tot_unc[0].SetLineColor(1)
     gdata_tot_unc[0].Draw("same p")
-
     gdata_tot_unc[1].SetMarkerStyle(24)
     gdata_tot_unc[1].SetMarkerSize(0.8)
     gdata_tot_unc[1].SetMarkerColor(1)
@@ -447,7 +449,6 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gsim_tot_unc[0].SetMarkerColor(2)
     gsim_tot_unc[0].SetLineColor(2)
     gsim_tot_unc[0].Draw("same p")
-
     gsim_tot_unc[1].SetMarkerStyle(24)
     gsim_tot_unc[1].SetMarkerSize(0.6)
     gsim_tot_unc[1].SetMarkerColor(2)
@@ -459,7 +460,6 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gtrue_tot_unc[0].SetMarkerColor(4)
     gtrue_tot_unc[0].SetLineColor(4)
     gtrue_tot_unc[0].Draw("same p")
-
     gtrue_tot_unc[1].SetMarkerStyle(24)
     gtrue_tot_unc[1].SetMarkerSize(0.6)
     gtrue_tot_unc[1].SetMarkerColor(4)
@@ -471,43 +471,164 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     gtrue2_tot_unc[0].SetMarkerColor(418)
     gtrue2_tot_unc[0].SetLineColor(418)
     gtrue2_tot_unc[0].Draw("same p")
-
     gtrue2_tot_unc[1].SetMarkerStyle(24)
     gtrue2_tot_unc[1].SetMarkerSize(0.6)
     gtrue2_tot_unc[1].SetMarkerColor(418)
     gtrue2_tot_unc[1].SetLineColor(418)
     gtrue2_tot_unc[1].Draw("same p")
 
+    # For Ratio (data / sim)
+    pad2.cd()
+    pad2.SetGridx()
+    hframe_sf = ROOT.TH2D("hframe_sf", "", 50, 0.925, 1.025, len(channels) + 1, 0, len(channels) + 1)
+    hframe_sf.SetStats(0)
+    hframe_sf.Draw()
+    hframe_sf.GetXaxis().SetNdivisions(505)
+    hframe_sf.GetXaxis().SetLabelSize(0.07)
+    hframe_sf.GetXaxis().SetLabelOffset(-0.025)
+    hframe_sf.GetXaxis().SetTitle("SF")
+    hframe_sf.GetXaxis().SetTitleSize(0.07)
+    hframe_sf.GetXaxis().SetTitleOffset(0.45)
+    hframe_sf.GetYaxis().SetBinLabel(i + 1, alpha+"^{#pm}"+title)
+    hframe_sf.GetYaxis().SetLabelSize(0)  # Hide duplicate channel labels on the right pad
+
+    gdata_sf = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
+    gtrue_sf = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
+    gtrue2_sf = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
+    gdata_sf_tot_unc = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
+    gtrue_sf_tot_unc = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
+    gtrue2_sf_tot_unc = [ROOT.TGraphErrors(), ROOT.TGraphErrors()]
+
+    for i in range(len(channels)):
+        for j in range(2):
+            data_val = gdata[j].GetPointX(i)
+            data_unc = gdata[j].GetErrorX(i)
+            data_tot_unc = gdata_tot_unc[j].GetErrorX(i)
+            sim_val = gsim[j].GetPointX(i)
+            sim_unc = gsim[j].GetErrorX(i)
+            sim_tot_unc = gsim_tot_unc[j].GetErrorX(i)
+            true_val = gtrue[j].GetPointX(i)
+            true_unc = gtrue[j].GetErrorX(i)
+            true_tot_unc = gtrue_tot_unc[j].GetErrorX(i)
+            true2_val = gtrue2[j].GetPointX(i)
+            true2_unc = gtrue2[j].GetErrorX(i)
+            true2_tot_unc = gtrue2_tot_unc[j].GetErrorX(i)
+
+            gdata_sf[j].SetPoint(i, data_val / sim_val, i + 0.4 * (1 - j) + 0.3)
+            gdata_sf[j].SetPointError(i, data_val * ((data_unc / data_val)**2 + (sim_unc / sim_val)**2)**0.5, 0)
+            gdata_sf_tot_unc[j].SetPoint(i, data_val / sim_val, i + 0.4 * (1 - j) + 0.3)
+            gdata_sf_tot_unc[j].SetPointError(i, data_val * ((data_tot_unc / data_val)**2 + (sim_tot_unc / sim_val)**2)**0.5, 0)
+            gtrue_sf[j].SetPoint(i, true_val / sim_val, i + 0.4 * (1 - j) + 0.3)
+            gtrue_sf[j].SetPointError(i, true_val * ((true_unc / true_val)**2 + (sim_unc / sim_val)**2)**0.5, 0)
+            gtrue_sf_tot_unc[j].SetPoint(i, true_val / sim_val, i + 0.4 * (1 - j) + 0.3)
+            gtrue_sf_tot_unc[j].SetPointError(i, true_val * ((true_tot_unc / true_val)**2 + (sim_tot_unc / sim_val)**2)**0.5, 0)
+            gtrue2_sf[j].SetPoint(i, true2_val / sim_val, i + 0.4 * (1 - j) + 0.3)
+            gtrue2_sf[j].SetPointError(i, true2_val * ((true2_unc / true2_val)**2 + (sim_unc / sim_val)**2)**0.5, 0)
+            gtrue2_sf_tot_unc[j].SetPoint(i, true2_val / sim_val, i + 0.4 * (1 - j) + 0.3)
+            gtrue2_sf_tot_unc[j].SetPointError(i, true2_val * ((true2_tot_unc / true2_val)**2 + (sim_tot_unc / sim_val)**2)**0.5, 0)
+
+    gdata_sf[0].SetMarkerStyle(20)
+    gdata_sf[0].SetMarkerSize(0.8)
+    gdata_sf[0].SetMarkerColor(1)
+    gdata_sf[0].SetLineColor(1)
+    gdata_sf[0].Draw("same p")
+    gdata_sf[1].SetMarkerStyle(24)
+    gdata_sf[1].SetMarkerSize(0.8)
+    gdata_sf[1].SetMarkerColor(1)
+    gdata_sf[1].SetLineColor(1)
+    gdata_sf[1].Draw("same p")
+
+    gtrue_sf[0].SetMarkerStyle(20)
+    gtrue_sf[0].SetMarkerSize(0.6)
+    gtrue_sf[0].SetMarkerColor(4)
+    gtrue_sf[0].SetLineColor(4)
+    gtrue_sf[0].Draw("same p")
+    gtrue_sf[1].SetMarkerStyle(24)
+    gtrue_sf[1].SetMarkerSize(0.6)
+    gtrue_sf[1].SetMarkerColor(4)
+    gtrue_sf[1].SetLineColor(4)
+    gtrue_sf[1].Draw("same p")
+
+    gtrue2_sf[0].SetMarkerStyle(20)
+    gtrue2_sf[0].SetMarkerSize(0.6)
+    gtrue2_sf[0].SetMarkerColor(418)
+    gtrue2_sf[0].SetLineColor(418)
+    gtrue2_sf[0].Draw("same p")
+    gtrue2_sf[1].SetMarkerStyle(24)
+    gtrue2_sf[1].SetMarkerSize(0.6)
+    gtrue2_sf[1].SetMarkerColor(418)
+    gtrue2_sf[1].SetLineColor(418)
+    gtrue2_sf[1].Draw("same p")
+
+    gdata_sf_tot_unc[0].SetMarkerStyle(20)
+    gdata_sf_tot_unc[0].SetMarkerSize(0.8)
+    gdata_sf_tot_unc[0].SetMarkerColor(1)
+    gdata_sf_tot_unc[0].SetLineColor(1)
+    gdata_sf_tot_unc[0].Draw("same p")
+    gdata_sf_tot_unc[1].SetMarkerStyle(24)
+    gdata_sf_tot_unc[1].SetMarkerSize(0.8)
+    gdata_sf_tot_unc[1].SetMarkerColor(1)
+    gdata_sf_tot_unc[1].SetLineColor(1)
+    gdata_sf_tot_unc[1].Draw("same p")
+
+    gtrue_sf_tot_unc[0].SetMarkerStyle(20)
+    gtrue_sf_tot_unc[0].SetMarkerSize(0.6)
+    gtrue_sf_tot_unc[0].SetMarkerColor(4)
+    gtrue_sf_tot_unc[0].SetLineColor(4)
+    gtrue_sf_tot_unc[0].Draw("same p")
+    gtrue_sf_tot_unc[1].SetMarkerStyle(24)
+    gtrue_sf_tot_unc[1].SetMarkerSize(0.6)
+    gtrue_sf_tot_unc[1].SetMarkerColor(4)
+    gtrue_sf_tot_unc[1].SetLineColor(4)
+    gtrue_sf_tot_unc[1].Draw("same p")
+
+    gtrue2_sf_tot_unc[0].SetMarkerStyle(20)
+    gtrue2_sf_tot_unc[0].SetMarkerSize(0.6)
+    gtrue2_sf_tot_unc[0].SetMarkerColor(418)
+    gtrue2_sf_tot_unc[0].SetLineColor(418)
+    gtrue2_sf_tot_unc[0].Draw("same p")
+    gtrue2_sf_tot_unc[1].SetMarkerStyle(24)
+    gtrue2_sf_tot_unc[1].SetMarkerSize(0.6)
+    gtrue2_sf_tot_unc[1].SetMarkerColor(418)
+    gtrue2_sf_tot_unc[1].SetLineColor(418)
+    gtrue2_sf_tot_unc[1].Draw("same p")
+
+    line = ROOT.TLine(1.0, 0, 1.0, len(channels) + 1)
+    line.SetLineColor(ROOT.kRed)
+    line.SetLineWidth(1)
+    line.Draw("same")
+
+    c.cd()
     # From DrawPreliminary() in Plotter.cc
     latex = ROOT.TLatex()
     latex.SetTextSize(0.04);
     latex.SetNDC();
     latex.SetTextAlign(11);
-    leftmargin = c.GetLeftMargin();
-    rightmargin = c.GetRightMargin();
-    topmargin = c.GetTopMargin();
-    latex.DrawLatex(0.01 + leftmargin, 1.01 - topmargin, "CMS #bf{#it{Preliminary}}")
+    leftmargin = pad1.GetLeftMargin();
+    rightmargin = pad2.GetRightMargin();
+    topmargin = pad1.GetTopMargin();
+    latex.DrawLatex(-0.02 + leftmargin, 1.01 - topmargin, "CMS #bf{#it{Preliminary}}")
 
     latex.SetTextSize(0.035);
     latex.SetTextAlign(31);
     if [a for a in channels if "201[678][ab]?" in a]:
-      latex.DrawLatex(1 - rightmargin, 1.01 - topmargin, "138 fb^{-1} (13 TeV)")
-      latex.DrawLatex(1 - rightmargin, 1.05 - topmargin, "Run II")
+      latex.DrawLatex(1.045 - rightmargin, 1.01 - topmargin, "138 fb^{-1} (13 TeV)")
+      latex.DrawLatex(1.045 - rightmargin, 1.05 - topmargin, "Run II")
     elif [a for a in channels if "2018" in a]:
-      latex.DrawLatex(1 - rightmargin, 1.01 - topmargin, "59.8 fb^{-1} (13 TeV)")
-      latex.DrawLatex(1 - rightmargin, 1.05 - topmargin, "Run 2018")
+      latex.DrawLatex(1.045 - rightmargin, 1.01 - topmargin, "59.8 fb^{-1} (13 TeV)")
+      latex.DrawLatex(1.045 - rightmargin, 1.05 - topmargin, "Run 2018")
     elif [a for a in channels if "2017" in a]:
-      latex.DrawLatex(1 - rightmargin, 1.01 - topmargin, "41.5 fb^{-1} (13 TeV)")
-      latex.DrawLatex(1 - rightmargin, 1.05 - topmargin, "Run 2017")
+      latex.DrawLatex(1.045 - rightmargin, 1.01 - topmargin, "41.5 fb^{-1} (13 TeV)")
+      latex.DrawLatex(1.045 - rightmargin, 1.05 - topmargin, "Run 2017")
     elif [a for a in channels if "2016[ab]?" in a]:
-      latex.DrawLatex(1 - rightmargin, 1.01 - topmargin, "36.3 fb^{-1} (13 TeV)")
-      latex.DrawLatex(1 - rightmargin, 1.05 - topmargin, "Run 2016")
+      latex.DrawLatex(1.045 - rightmargin, 1.01 - topmargin, "36.3 fb^{-1} (13 TeV)")
+      latex.DrawLatex(1.045 - rightmargin, 1.05 - topmargin, "Run 2016")
     elif [a for a in channels if "2016b" in a]:
-      latex.DrawLatex(1 - rightmargin, 1.01 - topmargin, "16.8 fb^{-1} (13 TeV)")
-      latex.DrawLatex(1 - rightmargin, 1.05 - topmargin, "Run 2016postVFP")
+      latex.DrawLatex(1.045 - rightmargin, 1.01 - topmargin, "16.8 fb^{-1} (13 TeV)")
+      latex.DrawLatex(1.045 - rightmargin, 1.05 - topmargin, "Run 2016postVFP")
     elif [a for a in channels if "2016a" in a]:
-      latex.DrawLatex(1 - rightmargin, 1.01 - topmargin, "19.5 fb^{-1} (13 TeV)")
-      latex.DrawLatex(1 - rightmargin, 1.05 - topmargin, "Run 2016preVFP")
+      latex.DrawLatex(1.045 - rightmargin, 1.01 - topmargin, "19.5 fb^{-1} (13 TeV)")
+      latex.DrawLatex(1.045 - rightmargin, 1.05 - topmargin, "Run 2016preVFP")
 
     latex.SetTextSize(0.035);
     latex.SetTextColor(2)
@@ -515,8 +636,6 @@ def DrawAccuracy_withLR(channels, Xrange=(0.6, 0.67), tag="", option=""):
     latex.DrawLatex(0.6 * (leftmargin - rightmargin) + 0.5, 1.01 - topmargin, "#it{Working in progress}")
     c.Update()
 
-    #raw_input()
-    c.hists = [gdata, gsim, gtrue, gdata_tot_unc, gsim_tot_unc, gtrue_tot_unc, hframe, leg, latex]
     nametag = ""
     if tag != "": nametag = nametag+"_"+tag
     if option != "": nametag = nametag+"_"+option
@@ -709,7 +828,7 @@ if __name__=="__main__":
 
     leps = ["[em]", "e", "m"]
     eras = ["2016a", "2016b", "2017", "2018", "201[678][ab]?"]
-    chargeBins = ["", "_4", "_5", "_[0-3]", "_0", "_1", "_2", "_3"]
+    chargeBins = ["", "_0", "_1", "_2", "_3", "_4", "_5"]
     ptBins = ["", "_pt0", "_pt1", "_pt2", "_pt3", "_pt4"]
     option = "syst" # "syst" or ""
 
@@ -719,7 +838,7 @@ if __name__=="__main__":
     #DrawAccuracy_withLR([leps[0]+eras[3]+chargeBin for chargeBin in chargeBins], (0.51, 0.84), eras[3]+"s", option)
     DrawAccuracy_withLR([leps[0]+eras[4]+chargeBin for chargeBin in chargeBins], (0.51, 0.84), "Run2ss", option)
 
-    DrawAccuracy_withLR([leps[0]+eras[4]+chargeBins[0]+ptBin for ptBin in ptBins], (0.59, 0.67), "pt_chargeBin", option)
+    ##DrawAccuracy_withLR([leps[0]+eras[4]+chargeBins[0]+ptBin for ptBin in ptBins], (0.59, 0.67), "pt_chargeBin", option)
     #DrawAccuracy_withLR([leps[0]+eras[4]+chargeBins[1]+ptBin for ptBin in ptBins], (0.51, 0.84), "pt_chargeBin4", option)
     #DrawAccuracy_withLR([leps[0]+eras[4]+chargeBins[2]+ptBin for ptBin in ptBins], (0.51, 0.84), "pt_chargeBin5", option)
     #DrawAccuracy_withLR([leps[0]+eras[4]+chargeBins[3]+ptBin for ptBin in ptBins], (0.51, 0.84), "pt_chargeBin0123", option)
@@ -735,7 +854,7 @@ if __name__=="__main__":
     #DrawAccuracy_withLR([leps[0]+eras[4]+"H"+chargeBin for chargeBin in chargeBins], (0.505, 0.84), "Run2H", option)
     #DrawAccuracy_withLR([leps[0]+eras[4]+"V"+chargeBin for chargeBin in chargeBins], (0.505, 0.84), "Run2V", option)
 
-    DrawAccuracy_withLR([leps[0]+eras[4]+nPV+chargeBins[0] for nPV in ["", "F", "S", "L", "M", "H", "V"]], (0.57, 0.66), "nPV_chargeBin", option)
+    ##DrawAccuracy_withLR([leps[0]+eras[4]+nPV+chargeBins[0] for nPV in ["", "F", "S", "L", "M", "H", "V"]], (0.57, 0.66), "nPV_chargeBin", option)
     #DrawAccuracy_withLR([leps[0]+eras[4]+nPV+chargeBins[1] for nPV in ["", "F", "S", "L", "M", "H", "V"]], (0.70, 0.79), "nPV_chargeBin4", option)
     #DrawAccuracy_withLR([leps[0]+eras[4]+nPV+chargeBins[2] for nPV in ["", "F", "S", "L", "M", "H", "V"]], (0.63, 0.79), "nPV_chargeBin5", option)
     #DrawAccuracy_withLR([leps[0]+eras[4]+nPV+chargeBins[3] for nPV in ["", "F", "S", "L", "M", "H", "V"]], (0.57, 0.645), "nPV_chargeBin0123", option)
@@ -744,7 +863,7 @@ if __name__=="__main__":
     #DrawAccuracy_withLR([leps[0]+eras[4]+nPV+chargeBins[6] for nPV in ["", "F", "S", "L", "M", "H", "V"]], (0.61, 0.72), "nPV_chargeBin2", option)
     #DrawAccuracy_withLR([leps[0]+eras[4]+nPV+chargeBins[7] for nPV in ["", "F", "S", "L", "M", "H", "V"]], (0.62, 0.84), "nPV_chargeBin3", option)
 
-    DrawAccuracy_withLR([leps[0]+era for era in eras], (0.605, 0.66), "Eras", option)
+    ##DrawAccuracy_withLR([leps[0]+era for era in eras], (0.605, 0.66), "Eras", option)
     #DrawAccuracy_withLR([lep+era for era in eras for lep in leps], (0.605, 0.66), "Eras_Leps", option)
     #chargeBins = ["", "_[0-3]", "_4", "_5"]
     #DrawAccuracy_withLR([leps[0]+era+chargeBin for era in eras for chargeBin in chargeBins], (0.59, 0.78), "Eras_Bins", option)

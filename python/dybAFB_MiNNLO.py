@@ -115,6 +115,7 @@ def calPrecision(chi2s_stat, chi2s_total, nametag=""):
 
     # stat-only
     fit_stat = np.polyfit(sin2ws, chi2s_stat, 2)
+    #fit_stat = np.polyfit(sin2ws[1:], chi2s_stat[1:], 2)
     pol2_stat = np.poly1d(fit_stat)
     y_stat = pol2_stat(x)
     x1_stat, x2_stat, minx_stat, miny_stat = findIntersection(x, y_stat, sigma)
@@ -123,6 +124,7 @@ def calPrecision(chi2s_stat, chi2s_total, nametag=""):
 
     # stat+syst
     fit_total = np.polyfit(sin2ws, chi2s_total, 2)
+    #fit_total = np.polyfit(sin2ws[1:], chi2s_total[1:], 2)
     pol2_total = np.poly1d(fit_total)
     y_total = pol2_total(x)
     x1_total, x2_total, minx_total, miny_total = findIntersection(x, y_total, sigma)
@@ -324,6 +326,7 @@ if __name__=="__main__":
     channel = "[em][em]201[678][ab]?/"
     channel = "mm201[678][ab]?/"
     npz_files_tag = "_cos1p0_MiNNLO"
+    #npz_files_tag = "_MiNNLO"
 
     ## dAFBs_sin2w[sin2w scenarios][chargeBins]
     channel_path = channel.replace("?", "").replace("/", "").replace("[", "").replace("]", "")
