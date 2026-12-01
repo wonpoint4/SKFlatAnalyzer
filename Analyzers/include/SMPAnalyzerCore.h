@@ -13,6 +13,7 @@
 #include "RocPFProb.h"
 #include "Weight.h"
 #include "ZptCorrection.h"
+#include "MiNNLOReweighter.h"
 
 class SMPAnalyzerCore : public AnalyzerCore {
 
@@ -386,6 +387,9 @@ public:
 
   virtual double GetBchargeSF(const Jet& bjet,int set=-1,int mem=-1) const;
   virtual double GetBchargeSF(const Parameter& p,int set=-1,int mem=-1) const;
+
+  std::unique_ptr<MiNNLOReweighter> fMiNNLOReweighter;
+  double GetMiNNLOWeight(double s2eff, bool weakNLOHO = true) const;
 
   SMPAnalyzerCore();
   ~SMPAnalyzerCore();

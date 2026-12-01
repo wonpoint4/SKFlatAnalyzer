@@ -38,6 +38,16 @@ void SMPAnalyzerCore::initializeAnalyzer(){
 	JetTagging::Parameters(JetTagging::DeepJet,JetTagging::Tight,JetTagging::incl,JetTagging::mujets),
 	JetTagging::Parameters(JetTagging::DeepCSV,JetTagging::Medium,JetTagging::incl,JetTagging::comb),
 	JetTagging::Parameters(JetTagging::DeepCSV,JetTagging::Tight,JetTagging::incl,JetTagging::comb)});
+  if (!IsDATA && IsDYSample && MCSample.Contains("MiNNLO")) {
+    MiNNLOReweighter::Options opts;
+    opts.frame = MiNNLOReweighter::Frame::Natural;
+    opts.rate = MiNNLOReweighter::Mode::MassChannel;
+    opts.a0 = MiNNLOReweighter::Mode::Off;
+    opts.a4 = MiNNLOReweighter::Mode::MassPtChannel;
+    opts.onInvalid = MiNNLOReweighter::InvalidPolicy::Throw;
+    opts.allowDiagnostic = false;
+    fMiNNLOReweighter.reset(new MiNNLOReweighter(string(getenv("DATA_DIR")+TString("/")+GetEra()+"/SMP/minnlo_reweight.root"), opts));
+  }
 }
 void SMPAnalyzerCore::beginEvent(){
   _event=GetEvent();
@@ -3196,4 +3206,11 @@ double SMPAnalyzerCore::GetBchargeSF(const Parameter& p,int set,int mem) const {
     sf*=GetBchargeSF(p.bjets.at(i),set,mem);
   }
   return sf;
+}
+
+double SMPAnalyzerCore::GetMiNNLOWeight(double s2eff, bool weakNLOHO) const {
+  if (!fMiNNLOReweighter) return 1.;
+  return fMiNNLOReweighter->Weight(
+      lhes, s2eff, weakNLOHO ? MiNNLOReweighter::EWOrder::WeakNLOHO
+                           : MiNNLOReweighter::EWOrder::WeakLO);
 }

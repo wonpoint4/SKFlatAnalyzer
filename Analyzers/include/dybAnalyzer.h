@@ -107,7 +107,7 @@ public:
   Gen truth_lepton0, truth_lepton1;
   LHE lhe_l0, lhe_l1, lhe_p0, lhe_p1, lhe_j0;
   vector<LHE> HSb, HSc;
-  std::map<TString,double> map_weight;
+  std::map<TString,double> map_weight, map_weight_sin2w;
 
   double chargeflipSF = 1.;
   double muonTrackingSF = 1.;

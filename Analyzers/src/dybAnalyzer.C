@@ -110,7 +110,7 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
 
   // Weights Setup
   lumiweight = 1., PUweight = 1., prefireweight = 1.;
-  map_weight.clear();
+  map_weight.clear(), map_weight_sin2w.clear();
   if(!IsDATA){
     lumiweight = reductionweight * MCweight() * _event.GetTriggerLumi("Full");
     PUweight = mcCorr->GetPileUpWeight(nPileUp, 0);
@@ -271,8 +271,15 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
       FillHist(prefix+hprefix+"lhe_j0_ID_costheta_Recoil"+suffix, lhe_j0.ID(), lhe_costheta_Recoil, map_weight[""], 50,-25,25, 40,-2,2);
     }
     //weakweight = GetDYWeakWeight(lhe_mass, lhe_costheta_CS, 0, 5);
-    weakweight = GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, 5, lhe_j0.ID());
+    //weakweight = GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, 5, lhe_j0.ID());
     //weakweight = GetDYWeakWeight(lhe_mass, lhe_costheta_CS, 2);
+
+    //for(unsigned int i=0; i<lhes.size(); i++){
+    //  LHE lhe = lhes.at(i);
+    //  cout<<"(Index, ID, Status, (Px, Py, Pz, E), Pt, Eta, Phi, M) = "<<lhe.Index()<<", "<<lhe.ID()<<", "<<lhe.Status()<<", ("<<lhe.Px()<<", "<<lhe.Py()<<", "<<lhe.Pz()<<", "<<lhe.E()<<"), "<<lhe.Pt()<<", "<<lhe.Eta()<<", "<<lhe.Phi()<<", "<<lhe.M()<<endl;
+    //}
+    //cout<<"total(#LHE) = "<<lhes.size()<<"\n"<<endl;
+    weakweight = fMiNNLOReweighter? fMiNNLOReweighter->Weight(lhes, 0.23154, MiNNLOReweighter::EWOrder::WeakNLOHO): 1.;
 
     if(IsNominalRun){
       FillHist(prefix+hprefix+"lhe_mass_weakweight"+suffix, lhe_mass, weakweight, map_weight[""], 205,-5,200, 200,0,5);
@@ -550,13 +557,20 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
     // PDF
     for(unsigned int i=0; i<weight_PDF->size(); i++) map_weight[Form("_pdf%d", i)] = map_weight[""] * TMath::Range(-10., 10., weight_PDF->at(i));
   }else if(!IsDATA && MCSample.Contains("MiNNLO") && IsNominalRun && !hprefix.Contains("ss_")){
-    for(unsigned int i=0; i<weight_sthw2->size(); i++) map_weight[Form("_sthw2_%d", i)] = map_weight[""] * weight_sthw2->at(i);
+    for(unsigned int i=0; i<weight_sthw2->size(); i++) map_weight_sin2w[Form("_sthw2_%d", i)] = map_weight[""] / weakweight * weight_sthw2->at(i);
 
     // New Weak corrections with sin2w variations
     for(unsigned int mem=0; mem<NWEIGHTS; mem++){
-      // map_weight["_CS_"+TString(WEIGHT_NAMES[mem])] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_CS, 0, mem);
-      map_weight["_Recoil_"+TString(WEIGHT_NAMES[mem])] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, mem, lhe_j0.ID());
+      // map_weight_sin2w["_CS_"+TString(WEIGHT_NAMES[mem])] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_CS, 0, mem);
+      //map_weight_sin2w["_Recoil_"+TString(WEIGHT_NAMES[mem])] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, mem, lhe_j0.ID());
     }
+
+    // NewNew Weak corrections with sin2w variations
+    for(unsigned int mem=0; 0.22150+mem*0.00100<=0.24150; mem++){
+      map_weight_sin2w[Form("_NewWeak_LO_%d", int((0.22150 + mem * 0.00100) * 1e5))] = map_weight[""] / weakweight * fMiNNLOReweighter->Weight(lhes, 0.22150 + mem * 0.00100, MiNNLOReweighter::EWOrder::WeakLO);
+      map_weight_sin2w[Form("_NewWeak_NLOHO_%d", int((0.22150 + mem * 0.00100) * 1e5))] = map_weight[""] / weakweight * fMiNNLOReweighter->Weight(lhes, 0.22150 + mem * 0.00100, MiNNLOReweighter::EWOrder::WeakNLOHO);
+    }
+    map_weight_sin2w["_noNewWeak"] = map_weight[""] / weakweight;
   }
 
   // Electron charge flip SF
@@ -825,6 +839,15 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
   FillHist(prefix+hprefix+"costhetaRecoil_default"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
   FillHist(prefix+hprefix+"costhetaRecoilmassive_default"+suffix, dimass, fabs(bcharge), costhetaRecoilmassive, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
   FillHist(prefix+hprefix+"costhetaRecoil_fine"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 100,-1,1);
+  if(fabs(costhetaRecoil) < 0.9) FillHist(prefix+hprefix+"costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+  if(fabs(costhetaRecoil) < 0.85) FillHist(prefix+hprefix+"costhetaRecoil_0p85"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+  if(IsDYSample && IsNominalRun){
+    FillHist(prefix+hprefix+"costhetaRecoil_default"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+    FillHist(prefix+hprefix+"costhetaRecoilmassive_default"+suffix, dimass, fabs(bcharge), costhetaRecoilmassive, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+    FillHist(prefix+hprefix+"costhetaRecoil_fine"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 100,-1,1);
+    if(fabs(costhetaRecoil) < 0.9) FillHist(prefix+hprefix+"costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+    if(fabs(costhetaRecoil) < 0.85) FillHist(prefix+hprefix+"costhetaRecoil_0p85"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+  }
   if(IsDATA && IsNominalRun){
     int Nrandom = 100;
     TRandom3 rand;
