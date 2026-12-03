@@ -557,12 +557,13 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
     // PDF
     for(unsigned int i=0; i<weight_PDF->size(); i++) map_weight[Form("_pdf%d", i)] = map_weight[""] * TMath::Range(-10., 10., weight_PDF->at(i));
   }else if(!IsDATA && MCSample.Contains("MiNNLO") && IsNominalRun && !hprefix.Contains("ss_")){
+    for(unsigned int i=0; i<weight_sthw2->size(); i++) map_weight_sin2w[Form("_sthw2_%d_old", i)] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, 5, lhe_j0.ID()) * weight_sthw2->at(i);
     for(unsigned int i=0; i<weight_sthw2->size(); i++) map_weight_sin2w[Form("_sthw2_%d", i)] = map_weight[""] / weakweight * weight_sthw2->at(i);
 
     // New Weak corrections with sin2w variations
     for(unsigned int mem=0; mem<NWEIGHTS; mem++){
       // map_weight_sin2w["_CS_"+TString(WEIGHT_NAMES[mem])] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_CS, 0, mem);
-      //map_weight_sin2w["_Recoil_"+TString(WEIGHT_NAMES[mem])] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, mem, lhe_j0.ID());
+      map_weight_sin2w["_Recoil_"+TString(WEIGHT_NAMES[mem])] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, mem, lhe_j0.ID());
     }
 
     // NewNew Weak corrections with sin2w variations
@@ -618,18 +619,21 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
 
   weight_default *= pujetSF;
   map_weight = map_weight * pujetSF;
+  map_weight_sin2w = map_weight_sin2w * pujetSF;
   if(IsNominalLike){
     FillHist(prefix+hprefix+"weight_PUjetSF"+suffix, pujetSF, map_weight[""], 200,-5,5);
     FillCutflow(prefix+hprefix+"cutflow"+suffix, "PUjetSF", map_weight[""]);
   }
   weight_default *= btagSF;
   map_weight = map_weight * btagSF;
+  map_weight_sin2w = map_weight_sin2w * btagSF;
   if(IsNominalLike){
     FillHist(prefix+hprefix+"weight_btagSF"+suffix, btagSF, map_weight[""], 200,-5,5);
     FillCutflow(prefix+hprefix+"cutflow"+suffix, "btagSF", map_weight[""]);
   }
   weight_default *= bchargeSF;
   map_weight = map_weight * bchargeSF;
+  map_weight_sin2w = map_weight_sin2w * bchargeSF;
   if(IsNominalLike){
     FillHist(prefix+hprefix+"weight_bChargeSF1"+suffix, bchargeSF, map_weight[""], 200,-5,5);
     FillCutflow(prefix+hprefix+"cutflow"+suffix, "bChargeSF1", map_weight[""]);
@@ -866,9 +870,6 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
       if(i != int(random_99over100)) FillHist(Form(prefix+hprefix+"costhetaRecoil_default_99cent%d", i)+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight[""], afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
     }
   }
-  if(fabs(costhetaRecoil) < 0.9) FillHist(prefix+hprefix+"costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
-  if(fabs(costhetaRecoil) < 0.85) FillHist(prefix+hprefix+"costhetaRecoil_0p85"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
-
   FillHist(prefix+hprefix+"costhetaRecoil_HS"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum_HS,(double*)afb_mbin_HS, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
   FillHist(prefix+hprefix+"costhetaRecoil_original"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum_original,(double*)afb_mbin_original, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
   FillHist(prefix+hprefix+"AbscosthetaRecoil"+suffix, dimass, fabs(bcharge), fabs(costhetaRecoil), map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 10,0,1);
