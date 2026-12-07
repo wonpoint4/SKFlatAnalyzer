@@ -12,7 +12,8 @@
 
 // Standalone counterpart of Zew_recoil/minnlo_reweight.py.
 // Return values multiply the original signed event weight; no generator weight
-// normalization, rounding, or clipping is performed by this class.
+// normalization or rounding is performed by this class. Legacy Weight/Evaluate
+// retain their existing clipping; the weak-only API below does not clip.
 // Mass/pT coefficient lookups use the nearest normal bin outside the axes;
 // event momenta and angular kernels retain their original values.
 class MiNNLOReweighter {
@@ -107,6 +108,18 @@ public:
                              const std::vector<double>& points = {},
                              EWOrder order = EWOrder::WeakNLOHO) const;
 
+  // Weak LO -> NLOHO at the SAME mixing angle. Multiply these factors by
+  // weight_sthw2_new, which already supplies the mixing-angle variation.
+  // Uses the raw angular/rate coefficients, avoiding a ratio of clipped legacy
+  // weights. InvalidPolicy applies to the correction as a whole.
+  Result EvaluateWeakCorrection(const Event& event, double s2eff) const;
+  double WeakCorrection(const Event& event, double s2eff) const;
+  double WeakCorrection(const std::vector<Particle>& lhe, double s2eff) const;
+  std::vector<double> WeakCorrections(const Event& event,
+                                    const std::vector<double>& points = {}) const;
+  std::vector<double> WeakCorrections(const std::vector<Particle>& lhe,
+                                    const std::vector<double>& points = {}) const;
+
   // SKFlatAnalyzer's LHE has ID(), Status(), Px(), Py(), Pz(), E().
   // Preserve GetLHEs() order, including incoming and intermediate particles.
   // No dependency on LHE.h is needed when building this standalone class.
@@ -132,6 +145,13 @@ public:
       const std::vector<double>& points = {}, EWOrder order = EWOrder::WeakNLOHO) const {
     return Weights(Convert(lhe), points, order);
   }
+  template <class LHE> double WeakCorrection(const std::vector<LHE>& lhe, double s2eff) const {
+    return WeakCorrection(Convert(lhe), s2eff);
+  }
+  template <class LHE> std::vector<double> WeakCorrections(const std::vector<LHE>& lhe,
+      const std::vector<double>& points = {}) const {
+    return WeakCorrections(Convert(lhe), points);
+  }
 
   const std::vector<int>& Points() const;
   const std::vector<double>& MassEdges() const;
@@ -148,6 +168,7 @@ public:
   static int PointCode(double s2eff);
 
 private:
+  Result EvaluateImpl(const Event& event, double s2eff, EWOrder order, bool weakOnly) const;
   struct Impl;
   std::unique_ptr<Impl> impl_;
 };

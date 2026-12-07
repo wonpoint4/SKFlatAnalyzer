@@ -77,6 +77,7 @@ public :
    }
 
    TChain *fChain=NULL;
+   TChain *fSTHW2FriendChain=NULL; //!
 
    // Declaration of leaf types
    Bool_t          IsData;
@@ -384,6 +385,8 @@ public :
    vector<float>   *weight_largeptscales;
    vector<float>   *weight_q0;
    vector<float>   *weight_sthw2;
+   vector<float>   *weight_sthw2_new=NULL;
+   Int_t           weight_sthw2_new_source=-1;
    vector<float>   *weight_kHtt;
    vector<float>   *gen_phi;
    vector<float>   *gen_eta;
@@ -780,6 +783,8 @@ public :
    TBranch        *b_weight_largeptscales;   //!
    TBranch        *b_weight_q0;   //!
    TBranch        *b_weight_sthw2;   //!
+   TBranch        *b_weight_sthw2_new;   //!
+   TBranch        *b_weight_sthw2_new_source;   //!
    TBranch        *b_weight_kHtt;   //!
    TBranch        *b_gen_phi;   //!
    TBranch        *b_gen_eta;   //!

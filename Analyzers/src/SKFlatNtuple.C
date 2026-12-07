@@ -3,6 +3,7 @@
 #include <TH2.h>
 #include <TStyle.h>
 #include <TCanvas.h>
+#include <TSystem.h>
 
 void SKFlatNtuple::Loop(){
 
@@ -80,6 +81,9 @@ SKFlatNtuple::SKFlatNtuple(){
 
 SKFlatNtuple::~SKFlatNtuple()
 {
+  if(fSTHW2FriendChain) fChain->RemoveFriend(fSTHW2FriendChain);
+  delete fSTHW2FriendChain;
+  delete weight_sthw2_new;
   if (!fChain) return;
   delete fChain->GetCurrentFile();
   cout << "[SKFlatNtuple::~SKFlatNtuple] JOB FINISHED " << printcurrunttime() << endl;
@@ -841,6 +845,26 @@ void SKFlatNtuple::Init()
   fChain->SetBranchAddress("tau_charge", &tau_charge, &b_tau_charge);
   fChain->SetBranchAddress("tau_IDBit", &tau_IDBit, &b_tau_IDBit);
   fChain->SetBranchAddress("tau_idDecayModeNewDMs", &tau_idDecayModeNewDMs, &b_tau_idDecayModeNewDMs);
+
+  if(!IsDATA && MCSample.Contains("MiNNLO") && fChain->GetListOfFiles()->GetEntries()){
+    auto files = fChain->GetListOfFiles();
+    TString first = files->At(0)->GetTitle();
+    Ssiz_t sampleEnd = first.Index("/", first.Index("MiNNLO"));
+    if(sampleEnd >= 0 && !gSystem->AccessPathName(TString(first(0,sampleEnd))+"/friends")){
+      fSTHW2FriendChain = new TChain("LHERwgt");
+      for(int i=0; i<files->GetEntries(); ++i){
+        TString filename = files->At(i)->GetTitle();
+        filename.Insert(sampleEnd,"/friends");
+        fSTHW2FriendChain->Add(filename);
+      }
+      fSTHW2FriendChain->SetBranchStatus("*",0);
+      fSTHW2FriendChain->SetBranchStatus("weight_sthw2_new",1);
+      fSTHW2FriendChain->SetBranchStatus("weight_sthw2_new_source",1);
+      fSTHW2FriendChain->SetBranchAddress("weight_sthw2_new", &weight_sthw2_new, &b_weight_sthw2_new);
+      fSTHW2FriendChain->SetBranchAddress("weight_sthw2_new_source", &weight_sthw2_new_source, &b_weight_sthw2_new_source);
+      fChain->AddFriend(fSTHW2FriendChain,"sthw2Friend");
+    }
+  }
 
 }
 
