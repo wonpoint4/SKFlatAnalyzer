@@ -578,10 +578,17 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
       map_weight_sin2w["_Recoil_"+TString(WEIGHT_NAMES[mem])] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, mem, lhe_j0.ID());
     }
 
-    // NewNew Weak corrections with sin2w variations
-    for(unsigned int mem=0; 0.22150+mem*0.00100<=0.24150; mem++){
-      map_weight_sin2w[Form("_NewWeak_LO_%d", int((0.22150 + mem * 0.00100) * 1e5))] = map_weight[""] / weakweight * fMiNNLOReweighter->Weight(lhes, 0.22150 + mem * 0.00100, MiNNLOReweighter::EWOrder::WeakLO);
-      map_weight_sin2w[Form("_NewWeak_NLOHO_%d", int((0.22150 + mem * 0.00100) * 1e5))] = map_weight[""] / weakweight * fMiNNLOReweighter->Weight(lhes, 0.22150 + mem * 0.00100, MiNNLOReweighter::EWOrder::WeakNLOHO);
+    // NewNew Weak corrections with sin2w variations. The friend supplies the
+    // mixing variation; MiNNLOReweighter supplies only the same-point weak ratio.
+    if(weight_sthw2_new) {
+      static const vector<double> points{22150,22250,22350,22450,22550,22650,22750,22850,
+        22950,23050,23150,23154,23250,23350,23450,23550,23650,23750,23850,23950,24050,24150};
+      const auto weakOnly = fMiNNLOReweighter->WeakCorrections(lhes, points);
+      for(size_t mem=0; mem<points.size(); ++mem) {
+        const double mixed = map_weight[""] / weakweight * weight_sthw2_new->at(mem);
+        map_weight_sin2w[Form("_NewWeak_LO_%d", int(points[mem]))] = mixed;
+        map_weight_sin2w[Form("_NewWeak_NLOHO_%d", int(points[mem]))] = mixed * weakOnly.at(mem);
+      }
     }
     map_weight_sin2w["_noNewWeak"] = map_weight[""] / weakweight;
   }
@@ -858,6 +865,8 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
   if(fabs(costhetaRecoil) < 0.9) FillHist(prefix+hprefix+"costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
   if(fabs(costhetaRecoil) < 0.85) FillHist(prefix+hprefix+"costhetaRecoil_0p85"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
   if(IsDYSample && IsNominalRun){
+    if(weight_sthw2_new && !hprefix.Contains("ss_"))
+      FillHist(prefix+hprefix+"sthw2_new_source"+suffix, weight_sthw2_new_source, 1., 4,-0.5,3.5);
     FillHist(prefix+hprefix+"costhetaRecoil_default"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
     FillHist(prefix+hprefix+"costhetaRecoilmassive_default"+suffix, dimass, fabs(bcharge), costhetaRecoilmassive, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
     FillHist(prefix+hprefix+"costhetaRecoil_fine"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 100,-1,1);

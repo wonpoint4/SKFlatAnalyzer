@@ -508,6 +508,9 @@ MiNNLOReweighter::Result MiNNLOReweighter::Evaluate(const std::vector<Particle>&
   return Evaluate(MapEvent(lhe), point, order);
 }
 MiNNLOReweighter::Result MiNNLOReweighter::Evaluate(const Event& event, double s2eff, EWOrder order) const {
+  return EvaluateImpl(event, s2eff, order, false);
+}
+MiNNLOReweighter::Result MiNNLOReweighter::EvaluateImpl(const Event& event, double s2eff, EWOrder order, bool weakOnly) const {
   int point = PointCode(s2eff);
   impl_->pointIndex(point);
   if (order != EWOrder::WeakLO && order != EWOrder::WeakNLOHO) throw std::invalid_argument("Unknown EW order");
@@ -532,7 +535,7 @@ MiNNLOReweighter::Result MiNNLOReweighter::Evaluate(const Event& event, double s
       return impl_->parameter(role, atPoint, mode, component, m, pt, event.channel, track ? &used : nullptr);
     };
     if (o.rate != Mode::Off) {
-      result.rate = parameter(1, point, o.rate, 0, true);
+      if (!weakOnly) result.rate = parameter(1, point, o.rate, 0, true);
       if (order == EWOrder::WeakNLOHO) result.rate *= parameter(2, point, o.rate, 0, true);
     }
     if (o.a0 != Mode::Off || o.a4 != Mode::Off) {
@@ -541,13 +544,20 @@ MiNNLOReweighter::Result MiNNLOReweighter::Evaluate(const Event& event, double s
       double* shifts[2]{&result.deltaA0, &result.deltaA4};
       Mode modes[2]{o.a0, o.a4};
       for (int i = 0; i < 2; ++i) if (modes[i] != Mode::Off) {
-        *shifts[i] = parameter(1, point, modes[i], i + 1, true);
+        double mixing = parameter(1, point, modes[i], i + 1, true);
+        if (weakOnly) {
+          // Use the LO angular kernel at this point as the denominator,
+          // rather than applying the reference -> point mixing shift again.
+          (i == 0 ? result.A0 : result.A4) += mixing;
+        } else *shifts[i] = mixing;
         if (order == EWOrder::WeakNLOHO) *shifts[i] += parameter(2, point, modes[i], i + 1, true);
       }
       const auto& kernel = event.kernels.at(static_cast<int>(o.frame));
       if (!kernel.valid) throw CalibrationError("missing_frame_axis");
       double old = kernel.b + result.A0 * kernel.b0 + result.A4 * kernel.b4;
       double next = old + result.deltaA0 * kernel.b0 + result.deltaA4 * kernel.b4;
+      if (weakOnly && (!std::isfinite(old) || !std::isfinite(next) || std::min(old, next) <= 1e-12))
+        throw CalibrationError("nonphysical_angular_kernel");
       if (!std::isfinite(old) || !std::isfinite(next) || std::min(old, next) <= 1e-12){
         if(!std::isfinite(old)) std::cout<<"1st one is problematic"<<std::endl;
         else if(!std::isfinite(next)) std::cout<<"2nd one is problematic"<<std::endl;
@@ -558,10 +568,10 @@ MiNNLOReweighter::Result MiNNLOReweighter::Evaluate(const Event& event, double s
       result.angular = next / old;
     }
     result.factor = result.rate * result.angular;
-    if(result.factor < 0.) result.factor = 1e-5;
-    if(result.factor > 2.) result.factor = 2. - 1e-5;
+    if(!weakOnly && result.factor < 0.) result.factor = 1e-5;
+    if(!weakOnly && result.factor > 2.) result.factor = 2. - 1e-5;
     if (!std::isfinite(result.factor) || result.factor <= 0.) throw CalibrationError("nonphysical_weight");
-    result.status = "applied"; ++impl_->counts["applied"];
+    result.status = "applied"; ++impl_->counts[weakOnly ? "weak_applied" : "applied"];
     std::set<int> kinds;
     for (int index : used) { result.fallbacks.push_back(impl_->fallbackRows[index]); kinds.insert(impl_->fallbackRows[index].kind); }
     if (!used.empty()) ++impl_->counts["low_stat_fallback_events"];
@@ -593,6 +603,31 @@ std::vector<double> MiNNLOReweighter::Weights(const std::vector<Particle>& lhe, 
   return weights;
 }
 const std::vector<int>& MiNNLOReweighter::Points() const { return impl_->points; }
+MiNNLOReweighter::Result MiNNLOReweighter::EvaluateWeakCorrection(const Event& event, double s2eff) const {
+  return EvaluateImpl(event, s2eff, EWOrder::WeakNLOHO, true);
+}
+double MiNNLOReweighter::WeakCorrection(const Event& event, double s2eff) const {
+  return EvaluateWeakCorrection(event, s2eff).factor;
+}
+double MiNNLOReweighter::WeakCorrection(const std::vector<Particle>& lhe, double s2eff) const {
+  return WeakCorrections(lhe, {s2eff}).front();
+}
+std::vector<double> MiNNLOReweighter::WeakCorrections(const Event& event, const std::vector<double>& requested) const {
+  std::vector<double> points = requested;
+  if (points.empty()) points.assign(impl_->points.begin(), impl_->points.end());
+  for (double point : points) impl_->pointIndex(PointCode(point));
+  std::vector<double> weights; weights.reserve(points.size());
+  for (double point : points) weights.push_back(WeakCorrection(event, point));
+  return weights;
+}
+std::vector<double> MiNNLOReweighter::WeakCorrections(const std::vector<Particle>& lhe, const std::vector<double>& requested) const {
+  // Check point availability before mapping. Explicit points also define the
+  // output order, independently of the calibration file's Points() order.
+  for (double point : requested) impl_->pointIndex(PointCode(point));
+  const auto& o = impl_->options;
+  bool identity = o.rate == Mode::Off && o.a0 == Mode::Off && o.a4 == Mode::Off;
+  return WeakCorrections(identity ? Event{} : MapEvent(lhe), requested);
+}
 const std::vector<double>& MiNNLOReweighter::MassEdges() const { return impl_->massEdges; }
 const std::vector<double>& MiNNLOReweighter::PtEdges() const { return impl_->ptEdges; }
 const MiNNLOReweighter::Options& MiNNLOReweighter::GetOptions() const { return impl_->options; }
