@@ -40,10 +40,10 @@ void SMPAnalyzerCore::initializeAnalyzer(){
 	JetTagging::Parameters(JetTagging::DeepCSV,JetTagging::Tight,JetTagging::incl,JetTagging::comb)});
   if (!IsDATA && IsDYSample && MCSample.Contains("MiNNLO")) {
     MiNNLOReweighter::Options opts;
-    opts.frame = MiNNLOReweighter::Frame::Natural;
-    opts.rate = MiNNLOReweighter::Mode::MassChannel;
+    opts.frame = MiNNLOReweighter::Frame::Recoil; // Recoil, (Natural)
+    opts.rate = MiNNLOReweighter::Mode::MassChannel; // Off, Global, Mass, MassPt, (MassChannel), MassPtChannel, MassChannel3, MassPtChannel3
     opts.a0 = MiNNLOReweighter::Mode::Off;
-    opts.a4 = MiNNLOReweighter::Mode::MassPtChannel;
+    opts.a4 = MiNNLOReweighter::Mode::MassChannel; // Off, Global, Mass, MassPt, MassChannel, (MassPtChannel), MassChannel3, MassPtChannel3
     opts.onInvalid = MiNNLOReweighter::InvalidPolicy::Throw;
     opts.allowDiagnostic = false;
     fMiNNLOReweighter.reset(new MiNNLOReweighter(string(getenv("DATA_DIR")+TString("/")+GetEra()+"/SMP/minnlo_reweight.root"), opts));

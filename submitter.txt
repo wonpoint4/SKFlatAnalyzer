@@ -63,3 +63,9 @@ cat tmp/dybAnalyzer.txt |grep dyb |grep -v Muon |grep -v EGamma |xargs -i sh -c 
 cat tmp/dybAnalyzer.txt |grep dyb |grep -v Double |xargs -i sh -c "{} --skim SkimTree_Dilepton -e 2017 --userflags PDFSYS --nmax 300 &"
 cat tmp/dybAnalyzer.txt |grep dyb |grep -v Double |xargs -i sh -c "{} --skim SkimTree_Dilepton -e 2016postVFP --userflags PDFSYS --nmax 300 &"
 cat tmp/dybAnalyzer.txt |grep dyb |grep -v Double |xargs -i sh -c "{} --skim SkimTree_Dilepton -e 2016preVFP --userflags PDFSYS --nmax 300 &"
+
+
+cat tmp/dybAnalyzer.txt |grep dyb |grep DY |xargs -i sh -c "{} --skim SkimTree_Dilepton -e 2018 &"
+cat tmp/dybAnalyzer.txt |grep dyb |grep DY |xargs -i sh -c "{} --skim SkimTree_Dilepton -e 2017 &"
+cat tmp/dybAnalyzer.txt |grep dyb |grep DY |xargs -i sh -c "{} --skim SkimTree_Dilepton -e 2016postVFP &"
+cat tmp/dybAnalyzer.txt |grep dyb |grep DY |xargs -i sh -c "{} --skim SkimTree_Dilepton -e 2016preVFP &"

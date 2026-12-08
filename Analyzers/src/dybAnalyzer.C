@@ -560,6 +560,18 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
     for(unsigned int i=0; i<weight_sthw2->size(); i++) map_weight_sin2w[Form("_sthw2_%d_old", i)] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, 5, lhe_j0.ID()) * weight_sthw2->at(i);
     for(unsigned int i=0; i<weight_sthw2->size(); i++) map_weight_sin2w[Form("_sthw2_%d", i)] = map_weight[""] / weakweight * weight_sthw2->at(i);
 
+    // adhoc linear inter(extra)polation
+    map_weight_sin2w["_sthw2_3_from4"] = map_weight[""] / weakweight * (1. + ((weight_sthw2->at(4) - 1.0) / (0.23000 - 0.23154) * (0.22300 - 0.23154))); // from 4 (0.23000) to 3 (0.22300)
+    map_weight_sin2w["_sthw2_3_from5"] = map_weight[""] / weakweight * (1. + ((weight_sthw2->at(5) - 1.0) / (0.23050 - 0.23154) * (0.22300 - 0.23154))); // from 5 (0.23050) to 3 (0.22300)
+    map_weight_sin2w["_sthw2_4_from5"] = map_weight[""] / weakweight * (1. + ((weight_sthw2->at(5) - 1.0) / (0.23050 - 0.23154) * (0.23000 - 0.23154))); // from 5 (0.23050) to 4 (0.23000)
+    map_weight_sin2w["_sthw2_9_from8"] = map_weight[""] / weakweight * (1. + ((weight_sthw2->at(8) - 1.0) / (0.23200 - 0.23154) * (0.23250 - 0.23154))); // from 10 (0.23300) to 9 (0.23250)
+    map_weight_sin2w["_sthw2_10_from8"] = map_weight[""] / weakweight * (1. + ((weight_sthw2->at(8) - 1.0) / (0.23200 - 0.23154) * (0.23300 - 0.23154))); // from 10 (0.23300) to 8 (0.23200)
+    map_weight_sin2w["_sthw2_3_from4_2"] = map_weight[""] / weakweight * pow(weight_sthw2->at(4), 1.0 / (0.23000 - 0.23154) * (0.22300 - 0.23154)); // from 4 (0.23000) to 3 (0.22300)
+    map_weight_sin2w["_sthw2_3_from5_2"] = map_weight[""] / weakweight * pow(weight_sthw2->at(5), 1.0 / (0.23050 - 0.23154) * (0.22300 - 0.23154)); // from 5 (0.23050) to 3 (0.22300)
+    map_weight_sin2w["_sthw2_4_from5_2"] = map_weight[""] / weakweight * pow(weight_sthw2->at(5), 1.0 / (0.23050 - 0.23154) * (0.23000 - 0.23154)); // from 5 (0.23050) to 4 (0.23000)
+    map_weight_sin2w["_sthw2_9_from8_2"] = map_weight[""] / weakweight * pow(weight_sthw2->at(8), 1.0 / (0.23200 - 0.23154) * (0.23250 - 0.23154)); // from 10 (0.23300) to 9 (0.23250)
+    map_weight_sin2w["_sthw2_10_from8_2"] = map_weight[""] / weakweight * pow(weight_sthw2->at(8), 1.0 / (0.23200 - 0.23154) * (0.23300 - 0.23154)); // from 10 (0.23300) to 8 (0.23200)
+
     // New Weak corrections with sin2w variations
     for(unsigned int mem=0; mem<NWEIGHTS; mem++){
       // map_weight_sin2w["_CS_"+TString(WEIGHT_NAMES[mem])] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_CS, 0, mem);
