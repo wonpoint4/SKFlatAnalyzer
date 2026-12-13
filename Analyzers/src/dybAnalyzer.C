@@ -28,29 +28,11 @@ void dybAnalyzer::executeEvent(){
   jets_raw = GetAllJets();
   if(!IsDATA || DataStream.Contains("DoubleMuon")){
     vector<Muon> muons_2p4 = MuonMomentumCorrection(SMPGetMuons("POGMediumWithLooseTrkIso", 8.0, 2.4), 0,0, true);
-    //vector<Muon> muons_2p4 = MuonMomentumCorrection(SMPGetMuons("POGMediumWithTightIso", 8.0, 2.4), 0,0, true);
     muons = muons_2p4;
     executeEventWithParameter("mm"+GetEraShort());
-    /*
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p01");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p05");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p10");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p15");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p20");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p25");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p30");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p35");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p50");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p60");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p70");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p80");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_0p90");
-    executeEventWithParameter("mm"+GetEraShort(), "_jet_dR_1p00");
-    */
     if(HasFlag("SYS")){
       vector<Muon> muons_2p1 = MuonMomentumCorrection(SMPGetMuons("POGMediumWithLooseTrkIso", 8.0, 2.1), 0,0, true);
-      //vector<Muon> muons_2p1 = MuonMomentumCorrection(SMPGetMuons("POGMediumWithTightIso", 8.0, 2.1), 0,0, true);
-      for(TString syst:{"_jet_scale_up", "_jet_scale_down", "_jet_smear_up", "_jet_smear_down", "_jet_dR_0p30", "_jet_dR_0p60", "_jet_dR_0p80"}){//#### , "_jet_pt_up", "_jet_pt_down", "_jet_eta_down", "_lep_pt_up", "_lep_pt_down", "_lep_eta_down"}){
+      for(TString syst:{"_jet_scale_up", "_jet_scale_down", "_jet_smear_up", "_jet_smear_down", "_jet_dR_0p30", "_jet_dR_0p60", "_jet_dR_0p80"}){
         muons = syst.Contains("lep_eta_down")? muons_2p1: muons_2p4;
         if(!(syst.Contains("smear") && IsDATA)) executeEventWithParameter("mm"+GetEraShort(), syst);
       }
@@ -66,25 +48,9 @@ void dybAnalyzer::executeEvent(){
     vector<Electron> electrons_2p5 = ElectronEnergyCorrection(SMPGetElectrons("passMediumID", 8.0, 2.5), 0,0, true);
     electrons = electrons_2p5;
     executeEventWithParameter("ee"+GetEraShort());
-    /*
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p01");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p05");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p10");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p15");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p20");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p25");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p30");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p35");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p50");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p60");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p70");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p80");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_0p90");
-    executeEventWithParameter("ee"+GetEraShort(), "_jet_dR_1p00");
-    */
     if(HasFlag("SYS")){
       vector<Electron> electrons_2p1 = ElectronEnergyCorrection(SMPGetElectrons("passMediumID", 8.0, 2.1), 0,0, true);
-      for(TString syst:{"_jet_scale_up", "_jet_scale_down", "_jet_smear_up", "_jet_smear_down", "_jet_dR_0p20", "_jet_dR_0p30", "_jet_dR_0p60", "_jet_dR_0p80"}){//#### , "_jet_pt_up", "_jet_pt_down", "_jet_eta_down", "_lep_pt_up", "_lep_pt_down", "_lep_eta_down"}){
+      for(TString syst:{"_jet_scale_up", "_jet_scale_down", "_jet_smear_up", "_jet_smear_down", "_jet_dR_0p30", "_jet_dR_0p60", "_jet_dR_0p80"}){
         electrons = syst.Contains("lep_eta_down")? electrons_2p1: electrons_2p5;
         if(!(syst.Contains("smear") && IsDATA)) executeEventWithParameter("ee"+GetEraShort(), syst);
       }
@@ -160,19 +126,9 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
   vector<Jet> lepvetojets = {}, realjets_before_vetomap = {}, realjets = {}, bjets = {}, ajets = {};
   double dR_lj = 0.4;
   if(option.Contains("jet_dR_0p01")) dR_lj = 0.01;
-  else if(option.Contains("jet_dR_0p05")) dR_lj = 0.05;
-  else if(option.Contains("jet_dR_0p10")) dR_lj = 0.10;
-  else if(option.Contains("jet_dR_0p15")) dR_lj = 0.15;
-  else if(option.Contains("jet_dR_0p20")) dR_lj = 0.2;
-  else if(option.Contains("jet_dR_0p25")) dR_lj = 0.25;
   else if(option.Contains("jet_dR_0p30")) dR_lj = 0.3;
-  else if(option.Contains("jet_dR_0p35")) dR_lj = 0.35;
-  else if(option.Contains("jet_dR_0p50")) dR_lj = 0.5;
   else if(option.Contains("jet_dR_0p60")) dR_lj = 0.6;
-  else if(option.Contains("jet_dR_0p70")) dR_lj = 0.7;
   else if(option.Contains("jet_dR_0p80")) dR_lj = 0.8;
-  else if(option.Contains("jet_dR_0p90")) dR_lj = 0.9;
-  else if(option.Contains("jet_dR_1p00")) dR_lj = 1.0;
   for(const auto& jet:alljets){
     if(lepton0 && jet.DeltaR(*lepton0) < dR_lj) continue;
     if(lepton1 && jet.DeltaR(*lepton1) < dR_lj) continue;
@@ -273,12 +229,6 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
     //weakweight = GetDYWeakWeight(lhe_mass, lhe_costheta_CS, 0, 5);
     //weakweight = GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, 5, lhe_j0.ID());
     //weakweight = GetDYWeakWeight(lhe_mass, lhe_costheta_CS, 2);
-
-    //for(unsigned int i=0; i<lhes.size(); i++){
-    //  LHE lhe = lhes.at(i);
-    //  cout<<"(Index, ID, Status, (Px, Py, Pz, E), Pt, Eta, Phi, M) = "<<lhe.Index()<<", "<<lhe.ID()<<", "<<lhe.Status()<<", ("<<lhe.Px()<<", "<<lhe.Py()<<", "<<lhe.Pz()<<", "<<lhe.E()<<"), "<<lhe.Pt()<<", "<<lhe.Eta()<<", "<<lhe.Phi()<<", "<<lhe.M()<<endl;
-    //}
-    //cout<<"total(#LHE) = "<<lhes.size()<<"\n"<<endl;
     weakweight = fMiNNLOReweighter? fMiNNLOReweighter->Weight(lhes, 0.23154, MiNNLOReweighter::EWOrder::WeakNLOHO): 1.;
 
     if(IsNominalRun){
@@ -525,8 +475,6 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
     }
   }else if(!IsDATA && HasFlag("PDFSYS") && option == ""){
     // Zpt Reweight
-    //map_weight["_noZpt"] =  map_weight[""] / zptweight;
-    //map_weight["_Zpt_gym"] =  map_weight[""] / zptweight * zptweight_gym;
     map_weight["_Zpt"] =  map_weight[""] * zptweight;
     map_weight["_Zpt_gym"] =  map_weight[""] * zptweight_gym;
 
@@ -578,7 +526,7 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
       map_weight_sin2w["_Recoil_"+TString(WEIGHT_NAMES[mem])] = map_weight[""] / weakweight * GetDYWeakWeight(lhe_mass, lhe_costheta_Recoil, 1, mem, lhe_j0.ID());
     }
 
-    // NewNew Weak corrections with sin2w variations. The friend supplies the
+    // New Weak v2 corrections with sin2w variations. The friend supplies the
     // mixing variation; MiNNLOReweighter supplies only the same-point weak ratio.
     if(weight_sthw2_new) {
       static const vector<double> points{22150,22250,22350,22450,22550,22650,22750,22850,
@@ -609,7 +557,6 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
   double dipt = (*lepton0 + *lepton1).Pt();
   double costhetaCS = GetCosThetaCS(lepton0, lepton1);
 
-  //if(dimass < 86 || 96 < dimass) return;
   if(bjets.size() == 0) return;
   //if(IsNominalLike) FillCutflow(prefix+hprefix+"cutflow"+suffix, "Tightnb", map_weight[""]);
   //bjets.at(0) *= bjets.at(0).BJetNNCorrection(); // bJetEnergyCorrection (BjetRegression)?
@@ -620,19 +567,27 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
   double costhetaRecoil = GetCosThetaRecoil(lepton0, lepton1, jet0, bcharge);
   double costhetaRecoil_nobch = GetCosThetaRecoil(lepton0, lepton1, jet0, 0, -1);
 
+  LHE* lhe_b0 = NULL;
   if(IsDYSample){
-    LHE* lhe_b0 = NULL;
+    //LHE* lhe_b0 = NULL;
     double mindR = 0.4;
     for(unsigned int i=0; i<HSb.size(); i++){
       if(HSb.at(i).DeltaR(*jet0) > mindR) continue;
       lhe_b0 = &HSb.at(i);
       mindR = lhe_b0->DeltaR(*jet0);
     }
-
+    /*
     bool isSignal = lhe_prefix.Contains("sig") && (lhe_b0);
     if(isSignal){
       if(jet0->partonFlavour() == 5) prefix += "dyb_";
       else if(jet0->partonFlavour() == -5) prefix += "dyB_";
+    }
+    */
+
+    if(eventNLO.channel == 4){
+      if(eventNLO.jetPid == 5) prefix += "dyb_";
+      else if(eventNLO.jetPid == -5) prefix += "dyB_";
+      else cout<<"Something is weird, eventNLO.channel == 4 but eventNLO.bornFlavor[2] != 5/-5, = "<<eventNLO.bornFlavors[2]<<", "<<eventNLO.jetPid<<endl;
     }
   }
 
@@ -797,31 +752,6 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
   if(realjets.size() > 1) return;
   if(IsNominalLike) FillCutflow(prefix+hprefix+"cutflow"+suffix, "Veto2j", map_weight[""]);
 
-  /*
-  if(IsDATA){
-    if(costhetaRecoil > 0){
-      if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.45) map_weight[""] = 1.0 / 0.905;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.50) map_weight[""] *= 1.0 / 0.945;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.55) map_weight[""] *= 1.0 / 0.945;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.60) map_weight[""] *= 1.0 / 1.01;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.65) map_weight[""] *= 1.0 / 0.955;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.70) map_weight[""] *= 1.0 / 1.005;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.75) map_weight[""] *= 1.0 / 0.99;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.80) map_weight[""] *= 1.0 / 0.98;
-    }else{
-      if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.45) map_weight[""] = 1.0 / 0.94;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.50) map_weight[""] *= 1.0 / 0.93;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.55) map_weight[""] *= 1.0 / 0.99;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.60) map_weight[""] *= 1.0 / 0.97;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.65) map_weight[""] *= 1.0 / 1.0;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.70) map_weight[""] *= 1.0 / 1.0;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.75) map_weight[""] *= 1.0 / 0.945;
-      else if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.80) map_weight[""] *= 1.0 / 0.995;
-    }
-  }
-  */
-  //if(min(lepton0->DeltaR(*jet0), lepton1->DeltaR(*jet0)) < 0.65) return;
-
   // w : 0, w^2 : 1, w*v : 2, w*(w*v) : 3, (w*v)^2 : 4
   FillHist(prefix+hprefix+"statCorr"+suffix, 0, map_weight / map_weight * weight_default, 5,0,5);
   FillHist(prefix+hprefix+"statCorr"+suffix, 1, map_weight / map_weight * (weight_default * weight_default), 5,0,5);
@@ -865,14 +795,100 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
   if(fabs(costhetaRecoil) < 0.9) FillHist(prefix+hprefix+"costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
   if(fabs(costhetaRecoil) < 0.85) FillHist(prefix+hprefix+"costhetaRecoil_0p85"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
   if(IsDYSample && IsNominalRun){
-    if(weight_sthw2_new && !hprefix.Contains("ss_"))
-      FillHist(prefix+hprefix+"sthw2_new_source"+suffix, weight_sthw2_new_source, 1., 4,-0.5,3.5);
+    if(weight_sthw2_new && !hprefix.Contains("ss_")) FillHist(prefix+hprefix+"sthw2_new_source"+suffix, weight_sthw2_new_source, 1., 4,-0.5,3.5);
     FillHist(prefix+hprefix+"costhetaRecoil_default"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
     FillHist(prefix+hprefix+"costhetaRecoilmassive_default"+suffix, dimass, fabs(bcharge), costhetaRecoilmassive, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
     FillHist(prefix+hprefix+"costhetaRecoil_fine"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 100,-1,1);
     if(fabs(costhetaRecoil) < 0.9) FillHist(prefix+hprefix+"costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
     if(fabs(costhetaRecoil) < 0.85) FillHist(prefix+hprefix+"costhetaRecoil_0p85"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight_sin2w, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+
+    // Old vs. New Sig/Bkg Definitions
+    bool oldDef1 = lhe_prefix.Contains("sig");
+    bool oldDef2 = lhe_prefix.Contains("sig") && lhe_b0;
+    bool oldDef3 = lhe_prefix.Contains("sig") && lhe_b0 && fabs(jet0->partonFlavour()) == 5;
+    bool newDef1 = eventNLO.channel == 4;
+    bool newDef2 = eventNLO.jetPid * jet0->partonFlavour() == 25;
+    FillHist(prefix+hprefix+"oldDef1_newDef1", (oldDef1? 1: 0), (newDef1? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist(prefix+hprefix+"oldDef2_newDef1", (oldDef2? 1: 0), (newDef1? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist(prefix+hprefix+"oldDef3_newDef1", (oldDef3? 1: 0), (newDef1? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist("definitionStudy/oldDef1_newDef1", (oldDef1? 1: 0), (newDef1? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist("definitionStudy/oldDef2_newDef1", (oldDef2? 1: 0), (newDef1? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist("definitionStudy/oldDef3_newDef1", (oldDef3? 1: 0), (newDef1? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist(prefix+hprefix+"oldDef1_newDef2", (oldDef1? 1: 0), (newDef2? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist(prefix+hprefix+"oldDef2_newDef2", (oldDef2? 1: 0), (newDef2? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist(prefix+hprefix+"oldDef3_newDef2", (oldDef3? 1: 0), (newDef2? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist("definitionStudy/oldDef1_newDef2", (oldDef1? 1: 0), (newDef2? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist("definitionStudy/oldDef2_newDef2", (oldDef2? 1: 0), (newDef2? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist("definitionStudy/oldDef3_newDef2", (oldDef3? 1: 0), (newDef2? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    FillHist("definitionStudy/newDef1_newDef2", (newDef1? 1: 0), (newDef2? 1: 0), map_weight[""], 2,0,2, 2,0,2);
+    // For easy comparison of RECO AFBs from old and new definitions ("dyb_mi+dyB_mi mi")
+    if(newDef1){
+      FillHist(channel+"/"+gprefix+"test_costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+      if(newDef2) FillHist(prefix+hprefix+"test_costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+    }
+
+    FillHist(prefix+hprefix+"bpartonFlavour", jet0->partonFlavour(), map_weight[""], 50,-25,25);
+    FillHist(prefix+hprefix+"flavourKtjet_bdR", jet0->DeltaR(eventNLO.jet), map_weight[""], 100,0,10);
+    FillHist(prefix+hprefix+"flavourKtjet_bdpt", jet0->Pt() - eventNLO.jet.Pt(), map_weight[""], 200,-100,100);
+    FillHist(prefix+hprefix+"flavourKtjet_bdptRatio", (jet0->Pt() - eventNLO.jet.Pt()) / jet0->Pt(), map_weight[""], 200,-10,10);
+    FillHist("definitionStudy/bpartonFlavour", jet0->partonFlavour(), map_weight[""], 50,-25,25);
+    FillHist("definitionStudy/flavourKtjet_bdR", jet0->DeltaR(eventNLO.jet), map_weight[""], 100,0,10);
+    FillHist("definitionStudy/flavourKtjet_bdpt", jet0->Pt() - eventNLO.jet.Pt(), map_weight[""], 200,-100,100);
+    FillHist("definitionStudy/flavourKtjet_bdptRatio", (jet0->Pt() - eventNLO.jet.Pt()) / jet0->Pt(), map_weight[""], 200,-10,10);
+    if(eventNLO.jetPid * jet0->partonFlavour() == 25){
+      FillHist("definitionStudy/consistent_p0p1_ID", lhe_p0.ID() * lhe_p1.ID(), map_weight[""], 600,-150,450);
+      FillHist("definitionStudy/consistent_flavourKtjet_bdR", jet0->DeltaR(eventNLO.jet), map_weight[""], 100,0,10);
+      FillHist("definitionStudy/consistent_flavourKtjet_bdpt", jet0->Pt() - eventNLO.jet.Pt(), map_weight[""], 200,-100,100);
+      FillHist("definitionStudy/consistent_flavourKtjet_bdptRatio", (jet0->Pt() - eventNLO.jet.Pt()) / jet0->Pt(), map_weight[""], 200,-10,10);
+      FillHist("definitionStudy/consistent_flavourKtjetpt", eventNLO.jet.Pt(), map_weight[""], 200,0,100);
+      FillHist("definitionStudy/consistent_flavourKtjeteta", eventNLO.jet.Eta(), map_weight[""], 100,-5,5);
+      FillHist("definitionStudy/consistent_bpt"+suffix, jet0->Pt(), map_weight, 200,0,200);
+      FillHist("definitionStudy/consistent_beta"+suffix, jet0->Eta(), map_weight, 50,-2.5,2.5);
+      FillHist("definitionStudy/consistent_bpteta"+suffix, jet0->Pt(), jet0->Eta(), map_weight, 200,0,200, 50,-2.5,2.5);
+      FillHist("definitionStudy/consistent_ZbdR"+suffix, (*lepton0 + *lepton1).DeltaR(*jet0), map_weight, 200,0,10);
+      FillHist("definitionStudy/consistent_flavourKtjetpteta", eventNLO.jet.Pt(), eventNLO.jet.Eta(), map_weight[""], 50,0,200, 100,-5,5);
+      FillHist("definitionStudy/consistent_flavourKtjetpt_bpt", eventNLO.jet.Pt(), jet0->Pt(), map_weight[""], 50,0,200, 50,0,200);
+      FillHist("definitionStudy/consistent_flavourKtjeteta_beta", eventNLO.jet.Eta(), jet0->Eta(), map_weight[""], 50,-2.5,2.5, 100,-5,5);
+      FillHist("definitionStudy/consistent_flavourKtjetphi_bphi", eventNLO.jet.Phi(), jet0->Phi(), map_weight[""], 32,-3.2,3.2, 32,-3.2,3.2);
+      FillHist(prefix+hprefix+"consistent_bCharge"+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+      FillHist(prefix+hprefix+"consistent_costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+    }else if(eventNLO.jetPid * jet0->partonFlavour() == -25){
+      FillHist("definitionStudy/inconsistent_p0p1_ID", lhe_p0.ID() * lhe_p1.ID(), map_weight[""], 600,-150,450);
+      FillHist("definitionStudy/inconsistent_bpartonFlavour", jet0->partonFlavour(), map_weight[""], 50,-25,25);
+      FillHist("definitionStudy/inconsistent_flavourKtjet_bdR", jet0->DeltaR(eventNLO.jet), map_weight[""], 100,0,10);
+      FillHist("definitionStudy/inconsistent_flavourKtjet_bdpt", jet0->Pt() - eventNLO.jet.Pt(), map_weight[""], 200,-100,100);
+      FillHist("definitionStudy/inconsistent_flavourKtjet_bdptRatio", (jet0->Pt() - eventNLO.jet.Pt()) / jet0->Pt(), map_weight[""], 200,-10,10);
+      FillHist("definitionStudy/inconsistent_flavourKtjetpt", eventNLO.jet.Pt(), map_weight[""], 200,0,100);
+      FillHist("definitionStudy/inconsistent_flavourKtjeteta", eventNLO.jet.Eta(), map_weight[""], 100,-5,5);
+      FillHist("definitionStudy/inconsistent_bpt"+suffix, jet0->Pt(), map_weight, 200,0,200);
+      FillHist("definitionStudy/inconsistent_beta"+suffix, jet0->Eta(), map_weight, 50,-2.5,2.5);
+      FillHist("definitionStudy/inconsistent_bpteta"+suffix, jet0->Pt(), jet0->Eta(), map_weight, 200,0,200, 50,-2.5,2.5);
+      FillHist("definitionStudy/inconsistent_ZbdR"+suffix, (*lepton0 + *lepton1).DeltaR(*jet0), map_weight, 200,0,10);
+      FillHist("definitionStudy/inconsistent_flavourKtjetpteta", eventNLO.jet.Pt(), eventNLO.jet.Eta(), map_weight[""], 50,0,200, 100,-5,5);
+      FillHist("definitionStudy/inconsistent_flavourKtjetpt_bpt", eventNLO.jet.Pt(), jet0->Pt(), map_weight[""], 50,0,200, 50,0,200);
+      FillHist("definitionStudy/inconsistent_flavourKtjeteta_beta", eventNLO.jet.Eta(), jet0->Eta(), map_weight[""], 50,-2.5,2.5, 100,-5,5);
+      FillHist("definitionStudy/inconsistent_flavourKtjetphi_bphi", eventNLO.jet.Phi(), jet0->Phi(), map_weight[""], 32,-3.2,3.2, 32,-3.2,3.2);
+      FillHist(prefix+hprefix+"inconsistent_bCharge"+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
+      FillHist(prefix+hprefix+"inconsistent_costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+    }
+    if(lhe_b0){
+      FillHist(prefix+hprefix+"lheb0_bdR", jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,10);
+      FillHist(prefix+hprefix+"lheb0_bdpt", jet0->Pt() - lhe_b0->Pt(), map_weight[""], 200,-100,100);
+      FillHist(prefix+hprefix+"lheb0_bdptRatio", (jet0->Pt() - lhe_b0->Pt()) / jet0->Pt(), map_weight[""], 200,-10,10);
+      FillHist(prefix+hprefix+"bpartonFlavour_lheb0_PID", jet0->partonFlavour(), (lhe_b0->ID()>0? 1:-1), map_weight[""], 50,-25,25, 3,-1,2);
+      FillHist(prefix+hprefix+"flavourKtjet_lheb0_bdR", jet0->DeltaR(eventNLO.jet), jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,5, 100,0,5);
+      FillHist(prefix+hprefix+"flavourKtjet_lheb0_bdpt", jet0->Pt() - eventNLO.jet.Pt(), jet0->Pt() - lhe_b0->Pt(), map_weight[""], 100,-50,50, 100,-50,50);
+      FillHist(prefix+hprefix+"flavourKtjet_lheb0_bdptRatio", (jet0->Pt() - eventNLO.jet.Pt()) / jet0->Pt(), (jet0->Pt() - lhe_b0->Pt()) / jet0->Pt(), map_weight[""], 50,-5,5, 50,-5,5);
+      FillHist("definitionStudy/lheb0_bdR", jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,10);
+      FillHist("definitionStudy/lheb0_bdpt", jet0->Pt() - lhe_b0->Pt(), map_weight[""], 200,-100,100);
+      FillHist("definitionStudy/lheb0_bdptRatio", (jet0->Pt() - lhe_b0->Pt()) / jet0->Pt(), map_weight[""], 200,-10,10);
+      FillHist("definitionStudy/bpartonFlavour_lheb0_PID", jet0->partonFlavour(), (lhe_b0->ID()>0? 1:-1), map_weight[""], 50,-25,25, 3,-1,2);
+      FillHist("definitionStudy/flavourKtjet_lheb0_bdR", jet0->DeltaR(eventNLO.jet), jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,5, 100,0,5);
+      FillHist("definitionStudy/flavourKtjet_lheb0_bdpt", jet0->Pt() - eventNLO.jet.Pt(), jet0->Pt() - lhe_b0->Pt(), map_weight[""], 100,-50,50, 100,-50,50);
+      FillHist("definitionStudy/flavourKtjet_lheb0_bdptRatio", (jet0->Pt() - eventNLO.jet.Pt()) / jet0->Pt(), (jet0->Pt() - lhe_b0->Pt()) / jet0->Pt(), map_weight[""], 50,-5,5, 50,-5,5);
+    }
   }
+
   if(IsDATA && IsNominalRun){
     int Nrandom = 100;
     TRandom3 rand;
@@ -1505,7 +1521,8 @@ void dybAnalyzer::executeEventGen(){
       FillHist("lhe/"+lhe_prefix+"m_p1", lhe_p1.M(), genweight, 1000,0,10);
       FillHist("lhe/"+lhe_prefix+"pZ_p1", lhe_p1.Pz(), genweight, 1000,-14000,14000);
       FillHist("lhe/"+lhe_prefix+"ID_p1", lhe_p1.ID(), genweight, 60,-30,30);
-      FillHist("lhe/"+lhe_prefix+"p0p1_ID", lhe_p0.ID() * lhe_p1.ID(), genweight, 2000,-1000,1000);
+      FillHist("lhe/"+lhe_prefix+"p0p1_ID", lhe_p0.ID() * lhe_p1.ID(), genweight, 600,-150,450);
+      FillHist("lhe/"+lhe_prefix+"nLHE", lhes.size(), genweight, 5,0,5);
       FillHist("lhe/"+lhe_prefix+"nHSb", HSb.size(), genweight, 5,0,5);
       FillHist("lhe/"+lhe_prefix+"nHSc", HSc.size(), genweight, 5,0,5);
       FillHist("lhe/"+lhe_prefix+"nHSb_nHSc", HSb.size(), HSc.size(), genweight, 5,0,5, 5,0,5);
@@ -1617,8 +1634,9 @@ void dybAnalyzer::executeEventGen(){
       else lhe_prefix = "bkg_";
     }else lhe_prefix = "bkg_";
 
+    double costhetaRecoil_lhe = -999.;
     if(b.ID() != 0){
-      double costhetaRecoil_lhe = GetCosThetaRecoil((Particle*)&lhe_l0, (Particle*)&lhe_l1, (Particle*)&b, (b.ID() < 0? 1: -1));
+      costhetaRecoil_lhe = GetCosThetaRecoil((Particle*)&lhe_l0, (Particle*)&lhe_l1, (Particle*)&b, (b.ID() < 0? 1: -1));
       if(IsNominalRun){
         FillHist("lhe/"+lhe_prefix+"costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_lhe, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
         FillHist("lhe/"+lhe_prefix+"ZbdR", (lhe_l0 + lhe_l1).DeltaR(b), genweight, 100,0,10);
@@ -1653,6 +1671,62 @@ void dybAnalyzer::executeEventGen(){
       FillHist("lhe/"+lhe_prefix+"leta", lhe_l1.Eta(), genweight, 100,-5,5);
       FillHist("lhe/"+lhe_prefix+"jpt", lhe_j0_qg.Pt(), genweight, 200,0,200);
       FillHist("lhe/"+lhe_prefix+"jeta", lhe_j0_qg.Eta(), genweight, 100,-5,5);
+    }
+
+    // Signal vs Background defintion v2 using the modified Flavour-kt algorithm
+    if(fMiNNLOReweighter) eventNLO = fMiNNLOReweighter->MapEvent(lhes);
+    if(IsNominalRun){
+      FillHist("lhe/p0p1_ID_flavourKt_channel", lhe_p0.ID() * lhe_p1.ID(), eventNLO.channel, genweight, 600,-150,450, 10,0,10);
+      FillHist("lhe/"+lhe_prefix+"p0p1_ID_flavourKt_channel", lhe_p0.ID() * lhe_p1.ID(), eventNLO.channel, genweight, 600,-150,450, 10,0,10);
+
+      if(eventNLO.channel == 4){
+        FillHist("lhe/flavourKtsig_nHSb", HSb.size(), genweight, 5,0,5); // confirmed that this is always bigger than 0
+        FillHist("lhe/oldDef_flavourKt", (lhe_prefix == "sig_"? 1: 0), 1, genweight, 2,0,2, 2,0,2);
+        FillHist("lhe/flavourKtsig_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_lhe, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/flavourKtsig_ZbdR", (lhe_l0 + lhe_l1).DeltaR(eventNLO.jet), genweight, 100,0,10);
+        FillHist("lhe/"+lhe_prefix+"flavourKtsig_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_lhe, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/"+lhe_prefix+"flavourKtsig_ZbdR", (lhe_l0 + lhe_l1).DeltaR(eventNLO.jet), genweight, 100,0,10);
+
+        FillHist("lhe/flavourKtjet_HSb0_dR", eventNLO.jet.DeltaR(HSb.at(0)), genweight, 100,0,10);
+        FillHist("lhe/flavourKtjet_HSb0_dpt", eventNLO.jet.Pt() - HSb.at(0).Pt(), genweight, 200,-100,100);
+        FillHist("lhe/flavourKtjet_HSb0_dptRatio", (eventNLO.jet.Pt() - HSb.at(0).Pt()) / HSb.at(0).Pt(), genweight, 200,-10,10);
+        if(HSb.size() > 1){
+          FillHist("lhe/flavourKtjet_HSb1_dR", eventNLO.jet.DeltaR(HSb.at(1)), genweight, 100,0,10);
+          FillHist("lhe/flavourKtjet_HSb1_dpt", eventNLO.jet.Pt() - HSb.at(1).Pt(), genweight, 200,-100,100);
+          FillHist("lhe/flavourKtjet_HSb1_dptRatio", (eventNLO.jet.Pt() - HSb.at(1).Pt()) / HSb.at(1).Pt(), genweight, 200,-10,10);
+          FillHist("lhe/flavourKtjet_HSbsum_dR", eventNLO.jet.DeltaR(HSb.at(0) + HSb.at(1)), genweight, 100,0,10);
+          FillHist("lhe/flavourKtjet_HSbsum_dpt", eventNLO.jet.Pt() - (HSb.at(0) + HSb.at(1)).Pt(), genweight, 200,-100,100);
+          FillHist("lhe/flavourKtjet_HSbsum_dptRatio", (eventNLO.jet.Pt() - (HSb.at(0) + HSb.at(1)).Pt()) / (HSb.at(0) + HSb.at(1)).Pt(), genweight, 200,-10,10);
+          FillHist("lhe/"+lhe_prefix+"flavourKtjet_HSb1_dR", eventNLO.jet.DeltaR(HSb.at(1)), genweight, 100,0,10);
+          FillHist("lhe/"+lhe_prefix+"flavourKtjet_HSb1_dpt", eventNLO.jet.Pt() - HSb.at(1).Pt(), genweight, 200,-100,100);
+          FillHist("lhe/"+lhe_prefix+"flavourKtjet_HSb1_dptRatio", (eventNLO.jet.Pt() - HSb.at(1).Pt()) / HSb.at(1).Pt(), genweight, 200,-10,10);
+          FillHist("lhe/"+lhe_prefix+"flavourKtjet_HSbsum_dR", eventNLO.jet.DeltaR(HSb.at(0) + HSb.at(1)), genweight, 100,0,10);
+          FillHist("lhe/"+lhe_prefix+"flavourKtjet_HSbsum_dpt", eventNLO.jet.Pt() - (HSb.at(0) + HSb.at(1)).Pt(), genweight, 200,-100,100);
+          FillHist("lhe/"+lhe_prefix+"flavourKtjet_HSbsum_dptRatio", (eventNLO.jet.Pt() - (HSb.at(0) + HSb.at(1)).Pt()) / (HSb.at(0) + HSb.at(1)).Pt(), genweight, 200,-10,10);
+        }
+      }else{
+        FillHist("lhe/oldDef_flavourKt", (lhe_prefix == "sig_"? 1: 0), 0, genweight, 2,0,2, 2,0,2);
+        FillHist("lhe/flavourKtbkg_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_lhe, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/flavourKtbkg_ZbdR", (lhe_l0 + lhe_l1).DeltaR(eventNLO.jet), genweight, 100,0,10);
+        FillHist("lhe/"+lhe_prefix+"flavourKtbkg_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_lhe, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/"+lhe_prefix+"flavourKtbkg_ZbdR", (lhe_l0 + lhe_l1).DeltaR(eventNLO.jet), genweight, 100,0,10);
+      }
+    }
+
+    // For easy comparison of LHE AFBs from old and new definitions ("dyb_mi dyB_mi mi")
+    if(IsNominalRun && fMiNNLOReweighter && b.ID() != 0){
+      double costhetaRecoil_lhe_b0 = GetCosThetaRecoil((Particle*)&lhe_l0, (Particle*)&lhe_l1, (Particle*)&b, (b.ID() < 0? 1: -1));
+      double costhetaRecoil_flavourKt = GetCosThetaRecoil((Particle*)&lhe_l0, (Particle*)&lhe_l1, (Particle*)&eventNLO.jet, (eventNLO.jetPid < 0? 1: -1));
+      if(lhe_prefix.Contains("sig")){
+        FillHist("lhe/test_costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_lhe_b0, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/test2_costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_lhe_b0, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+      }
+      if(eventNLO.channel == 4){
+        FillHist("lhe/dyb_test_costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_lhe_b0, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/dyB_test_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_flavourKt, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/dyb_test2_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_lhe_b0, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/dyB_test2_costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_flavourKt, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+      }
     }
 
     // GEN Setting

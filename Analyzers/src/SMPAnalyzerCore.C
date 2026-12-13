@@ -3207,10 +3207,3 @@ double SMPAnalyzerCore::GetBchargeSF(const Parameter& p,int set,int mem) const {
   }
   return sf;
 }
-
-double SMPAnalyzerCore::GetMiNNLOWeight(double s2eff, bool weakNLOHO) const {
-  if (!fMiNNLOReweighter) return 1.;
-  return fMiNNLOReweighter->Weight(
-      lhes, s2eff, weakNLOHO ? MiNNLOReweighter::EWOrder::WeakNLOHO
-                           : MiNNLOReweighter::EWOrder::WeakLO);
-}

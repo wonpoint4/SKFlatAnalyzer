@@ -389,7 +389,6 @@ public:
   virtual double GetBchargeSF(const Parameter& p,int set=-1,int mem=-1) const;
 
   std::unique_ptr<MiNNLOReweighter> fMiNNLOReweighter;
-  double GetMiNNLOWeight(double s2eff, bool weakNLOHO = true) const;
 
   SMPAnalyzerCore();
   ~SMPAnalyzerCore();

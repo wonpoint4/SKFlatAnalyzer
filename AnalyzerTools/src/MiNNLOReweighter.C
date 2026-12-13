@@ -558,13 +558,8 @@ MiNNLOReweighter::Result MiNNLOReweighter::EvaluateImpl(const Event& event, doub
       double next = old + result.deltaA0 * kernel.b0 + result.deltaA4 * kernel.b4;
       if (weakOnly && (!std::isfinite(old) || !std::isfinite(next) || std::min(old, next) <= 1e-12))
         throw CalibrationError("nonphysical_angular_kernel");
-      if (!std::isfinite(old) || !std::isfinite(next) || std::min(old, next) <= 1e-12){
-        if(!std::isfinite(old)) std::cout<<"1st one is problematic"<<std::endl;
-        else if(!std::isfinite(next)) std::cout<<"2nd one is problematic"<<std::endl;
-        else std::cout<<"3rd one is problematic, sin2w = "<<s2eff<<", order = "<<(order == EWOrder::WeakLO? "WeakLO": "WeakNLO")<<", old = "<<old<<", next = "<<next<<std::endl;
-      }
-      //if (!std::isfinite(old) || !std::isfinite(next) || std::min(old, next) <= 1e-12)
-      //throw CalibrationError("nonphysical_angular_kernel");
+      if (!std::isfinite(old) || !std::isfinite(next) || std::min(old, next) <= 1e-12)
+      throw CalibrationError("nonphysical_angular_kernel");
       result.angular = next / old;
     }
     result.factor = result.rate * result.angular;

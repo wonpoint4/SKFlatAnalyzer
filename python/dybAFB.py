@@ -7,7 +7,7 @@ ROOT.gROOT.ProcessLine('#include"dybPlotter.cc"')
 ROOT.Plotter.SetupStyle()
 
 dyb = ROOT.dybPlotter("data ^dyb_mi+dyB_mi+dyall+ttall+ewkall", "dybAnalyzer_backup")
-sin2w_values = [0.22654, 0.22854, 0.23054, 0.23104, 0.23154, 0.23204, 0.23254, 0.23454, 0.23654]
+sin2w_values = [round(x, 4) for x in np.linspace(0.2215, 0.2415, 21)]
 chargeBins = ["y[0,5]/", "y[0,0.1]/", "y[0.1,0.2]/", "y[0.2,0.6]/", "y[0.6,1]/", "y[1,3]/", "y[3,5]/"]
 costhetaBins = [""]#"0", "1", "2", "3", "4"]
 nMassbins = 60 # 52 ~ 500 GeV. See afb_mbin[afb_mbinnum+1] in dybAnalyzer.h
@@ -48,6 +48,7 @@ systematics = {
     "Lumi" :      [["lumi_"+eras+updown for updown in ["_up", "_down"]] for eras in lumi_unc.keys()],
     "CFSF" :      [["_CFSF_up", "_CFSF_down"]],
     #"lbmindR" :   [["_lbdR_adhoc"]],
+
     # PDFSYS
     "Scales" :    [["_scalevariation%d:%s" % (i, j) for i in [0, 1, 2, 3, 4, 6, 8]] for j in ["dy", "tt"]], # 0=(1, 1), 5=(2, 0.5), and 7=(0.5, 2)
     "AlphaS" :    [["_alphaS_up", "_alphaS_down"]],
@@ -62,7 +63,8 @@ systematics = {
     "Bkgs" :      [["norm_"+bkgs+updown for updown in ["_up", "_down"]] for bkgs in xsec_unc.keys()],
     "Toppt" :     [["_noToppt"]],
     "Zpt" :       [["_Zpt"]],
-    "Weak" :      [["_noWeak"]],
+    "Weak" :      [["_noNewWeak"]],
+
     # LEPSYS
     "MuTracking" : [["_muonTrackingeffSF_s%dm0" % i] for i in [1, 2, 3, 4, 5, 6, 9, 10, 14, 15, 16]] + [["_muonTrackingeffSF_s%dm0" % i, "_muonTrackingeffSF_s%dm1" % i] for i in [7, 8, 11, 12, 13]],
     "MuRECO" :     [["_muonRECOeffSF_s%dm0" % i] for i in [1, 2, 3, 4, 5, 6, 8, 9, 10, 14, 15, 16]] + [["_muonRECOeffSF_s%dm0" % i, "_muonRECOeffSF_s%dm1" % i] for i in [7, 11, 12, 13]],
@@ -104,8 +106,8 @@ def calPrecision(chi2s_stat, chi2s_total, nametag=""):
     sin2ws = sin2w_values
 
     sigma = 1
-    xmin = 0.212 #0.22200
-    xmax = 0.252 #0.24200
+    xmin = 0.22100
+    xmax = 0.24300
     nxbin = int((xmax - xmin) / 0.00001 * 100)
     xicenter = int((0.23154 - xmin) / 0.00001 * 100)
     x = np.linspace(xmin, xmax, nxbin)
@@ -186,11 +188,12 @@ def getdAFBs_sin2w(channel):
             dAFB_per_ch = np.array([])
             for cos in costhetaBins:
                 AFB_data = dyb.GetHist(0, channel+chargeBins[ch]+"AFBrecoil_default"+cos+"(x)", "cosbins")
-                AFB_mc = dyb.GetHist(1, channel+chargeBins[ch]+"AFBrecoil_default"+cos+"(x)", "cosbins")
+                #AFB_mc = dyb.GetHist(1, channel+chargeBins[ch]+"AFBrecoil_default"+cos+"(x)", "cosbins")
                 #AFB_mc_sin2w = dyb.GetHist(1, channel+chargeBins[ch]+"AFBrecoil_default"+cos+"(x)", "cosbins suffix:_sthw2_%i:dy" % iSin)
-                AFB_mc_sin2w = dyb.GetHist(1, channel+chargeBins[ch]+"AFBrecoil_default"+cos+"(x)", "cosbins suffix:_Recoil_weakNLOHO_s2eff_%i:dy" % (iSin * 1e5))
-                for i in range(1, AFB_data.GetNbinsX() + 1):
-                    if AFB_data.GetBinCenter(i) < 120: AFB_data.SetBinContent(i, AFB_mc.GetBinContent(i)) # Blinded under 120 GeV
+                #AFB_mc_sin2w = dyb.GetHist(1, channel+chargeBins[ch]+"AFBrecoil_default"+cos+"(x)", "cosbins suffix:_Recoil_weakLO_s2eff_%i:dy" % (iSin * 1e5))
+                AFB_mc_sin2w = dyb.GetHist(1, channel+chargeBins[ch]+"AFBrecoil_default"+cos+"(x)", "cosbins suffix:_NewWeak_NLOHO_%i:dy" % (iSin * 1e5))
+                #for i in range(1, AFB_data.GetNbinsX() + 1):
+                #    if AFB_data.GetBinCenter(i) < 120: AFB_data.SetBinContent(i, AFB_mc.GetBinContent(i)) # Blinded under 120 GeV
                 dAFB = getdAFB(AFB_data, AFB_mc_sin2w)
                 #dAFB = getdAFB(AFB_mc, AFB_mc_sin2w)
                 dAFB_per_ch = np.append(dAFB_per_ch, dAFB)
@@ -319,10 +322,9 @@ def calChi2sWithCov(dAFBs_sin2w, dAFBs_syst, chargeBin=0, statOnly=False, N_1=""
 
 if __name__=="__main__":
     channel = "[em][em]201[678][ab]?/"
-    channel = "mm201[678][ab]?/"
-    channel = "mm2018/"
-    npz_files_tag = "_cos1p0_updated3D"
-    #npz_files_tag = "_updated3D"
+    #channel = "mm201[678][ab]?/"
+    npz_files_tag = "_cos0p9_newWeak"
+    npz_files_tag = "_cos1p0_newWeak"
 
     ## dAFBs_sin2w[sin2w scenarios][chargeBins]
     channel_path = channel.replace("?", "").replace("/", "").replace("[", "").replace("]", "")
@@ -370,9 +372,9 @@ if __name__=="__main__":
     chi2s_full2D_stat = calChi2sWithCov(dAFBs_sin2w_full, dAFBs_syst_full, 0, True)
     chi2s_full2D_total = calChi2sWithCov(dAFBs_sin2w_full, dAFBs_syst_full, 0)
 
-    unc_1D_stat, unc_1D_total = calPrecision(chi2s_1D_stat, chi2s_1D_total, "unblinded"+npz_files_tag+"_1D")
-    unc_2D_stat, unc_2D_total = calPrecision(chi2s_2D_stat, chi2s_2D_total, "unblinded"+npz_files_tag+"_2D")
-    unc_full2D_stat, unc_full2D_total = calPrecision(chi2s_full2D_stat, chi2s_full2D_total, "unblinded"+npz_files_tag+"_full2D")
+    unc_1D_stat, unc_1D_total = calPrecision(chi2s_1D_stat, chi2s_1D_total, channel_path+npz_files_tag+"_1D")
+    unc_2D_stat, unc_2D_total = calPrecision(chi2s_2D_stat, chi2s_2D_total, channel_path+npz_files_tag+"_2D")
+    unc_full2D_stat, unc_full2D_total = calPrecision(chi2s_full2D_stat, chi2s_full2D_total, channel_path+npz_files_tag+"_full2D")
 
     print("1D precision = %.5f (stat) pm %.5f (syst) = %.5f (total)" % (unc_1D_stat, (unc_1D_total**2 - unc_1D_stat**2)**0.5, unc_1D_total))
     print("2D precision = %.5f (stat) pm %.5f (syst) = %.5f (total)" % (unc_2D_stat, (unc_2D_total**2 - unc_2D_stat**2)**0.5, unc_2D_total))
