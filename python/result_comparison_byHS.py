@@ -222,12 +222,12 @@ if __name__ == "__main__":
         ["LHCb 7+8 TeV",       0.23142, 0.00106, 'blue', 'o', True],
         ["CMS 8 TeV",          0.23101, 0.00053, 'blue', 'o', True],
         ["CMS 13 TeV",         0.23152, 0.00031, 'blue', 'o', True],
-        ["This analysis 13 TeV", 0.23495, 0.00292, 'red', 'o', True],
+        ["This analysis 13 TeV", 0.23552, 0.00334, 'red', 'o', True],
     ]
 
     xmin = 0.229;
     xmax = 0.239;
-    #vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table", group_separators=[6, 8, 11], layout_mode='outside', second_theory=True, width=8, height=6)
+    vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table", group_separators=[6, 8, 11], layout_mode='outside', second_theory=True, width=8, height=6)
 
     results_won = [
         ["LEP $A_{FB}^{0,l}$", 0.23099, 0.00053, 'black', 'o', True],
@@ -242,14 +242,14 @@ if __name__ == "__main__":
         ["LHCb 7+8 TeV",       0.23142, 0.00106, 'blue', 'o', True],
         ["CMS 8 TeV",          0.23101, 0.00053, 'blue', 'o', True],
         ["CMS 13 TeV",         0.23152, 0.00031, 'blue', 'o', True],
-        ["This analysis",      0.23211, 0.00263, 'red', 'o', True],
-        ["ee channel",         0.22930, 0.00433, 'red', 'o', True],
-        ["$\mu\mu$ channel",   0.23369, 0.00328, 'red', 'o', True],
+        ["This analysis",      0.23248, 0.00301, 'red', 'o', True],
+        ["ee channel",         0.22929, 0.00495, 'red', 'o', True],
+        ["$\mu\mu$ channel",   0.23446, 0.00369, 'red', 'o', True],
     ]
 
     xmin = 0.224;
     xmax = 0.238;
-    #vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_backup_cos1p0", group_separators=[6, 8, 12], layout_mode='outside', second_theory=True, width=8, height=6)
+    vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_backup_cos1p0", group_separators=[6, 8, 12], layout_mode='outside', second_theory=True, width=8, height=6)
 
     results_won = [
         ["LEP $A_{FB}^{0,l}$", 0.23099, 0.00053, 'black', 'o', True],
@@ -264,14 +264,14 @@ if __name__ == "__main__":
         ["LHCb 7+8 TeV",       0.23142, 0.00106, 'blue', 'o', True],
         ["CMS 8 TeV",          0.23101, 0.00053, 'blue', 'o', True],
         ["CMS 13 TeV",         0.23152, 0.00031, 'blue', 'o', True],
-        ["This analysis",      0.23495, 0.00292, 'red', 'o', True],
-        ["ee channel",         0.23074, 0.00468, 'red', 'o', True],
-        ["$\mu\mu$ channel",   0.23754, 0.00364, 'red', 'o', True],
+        ["This analysis",      0.23552, 0.00334, 'red', 'o', True],
+        ["ee channel",         0.23082, 0.00532, 'red', 'o', True],
+        ["$\mu\mu$ channel",   0.23835, 0.00409, 'red', 'o', True],
     ]
 
-    xmin = 0.2255;
-    xmax = 0.2415;
-    #vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_cos0p9", group_separators=[6, 8, 12], layout_mode='outside', second_theory=True, width=8, height=6)
+    xmin = 0.225;
+    xmax = 0.242;
+    vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_cos0p9", group_separators=[6, 8, 12], layout_mode='outside', second_theory=True, width=8, height=6)
 
     results_won = [
         ["LEP $A_{FB}^{0,l}$", 0.23099, 0.00053, 'black', 'o', True],
@@ -321,7 +321,7 @@ if __name__ == "__main__":
 
     xmin = 0.21;
     xmax = 0.263;
-    vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_eras_0p9", group_separators=[4, 5, 9, 10, 14], layout_mode='outside', second_theory=True, width=8, height=6)
+    #vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_eras_0p9", group_separators=[4, 5, 9, 10, 14], layout_mode='outside', second_theory=True, width=8, height=6)
 
     results_won = [
         ["ee 2016a",         0.22446, 0.01148, 'blue', 'o', True],
@@ -343,4 +343,4 @@ if __name__ == "__main__":
 
     xmin = 0.21;
     xmax = 0.263;
-    vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_eras_1p0", group_separators=[4, 5, 9, 10, 14], layout_mode='outside', second_theory=True, width=8, height=6)
+    #vertical_result_comparison(xmin, xmax, observable, results_won, theory_bands, "sin2w_table_eras_1p0", group_separators=[4, 5, 9, 10, 14], layout_mode='outside', second_theory=True, width=8, height=6)

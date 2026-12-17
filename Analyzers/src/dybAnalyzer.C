@@ -571,6 +571,7 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
   if(IsDYSample){
     //LHE* lhe_b0 = NULL;
     double mindR = 0.4;
+    //double mindR = 999.;
     for(unsigned int i=0; i<HSb.size(); i++){
       if(HSb.at(i).DeltaR(*jet0) > mindR) continue;
       lhe_b0 = &HSb.at(i);
@@ -585,9 +586,11 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
     */
 
     if(eventNLO.channel == 4){
-      if(eventNLO.jetPid == 5) prefix += "dyb_";
-      else if(eventNLO.jetPid == -5) prefix += "dyB_";
-      else cout<<"Something is weird, eventNLO.channel == 4 but eventNLO.bornFlavor[2] != 5/-5, = "<<eventNLO.bornFlavors[2]<<", "<<eventNLO.jetPid<<endl;
+      //if(eventNLO.jetPid == 5) prefix += "dyb_";
+      //else if(eventNLO.jetPid == -5) prefix += "dyB_";
+      //else cout<<"Something is weird, eventNLO.channel == 4 but eventNLO.bornFlavor[2] != 5/-5, = "<<eventNLO.bornFlavors[2]<<", "<<eventNLO.jetPid<<endl;
+      if(jet0->partonFlavour() == 5) prefix += "dyb_";
+      else if(jet0->partonFlavour() == -5) prefix += "dyB_";
     }
   }
 
@@ -826,6 +829,17 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
       FillHist(channel+"/"+gprefix+"test_costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
       if(newDef2) FillHist(prefix+hprefix+"test_costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
     }
+    int oldDYcategory = 2;
+    if(lhe_prefix.Contains("sig") && lhe_b0 && jet0->partonFlavour() == 5) oldDYcategory = 0;
+    else if(lhe_prefix.Contains("sig") && lhe_b0 && jet0->partonFlavour() == -5) oldDYcategory = 1;
+    int newDYcategory_1 = 2;
+    if(eventNLO.channel == 4 && eventNLO.jetPid == 5) newDYcategory_1 = 0;
+    else if(eventNLO.channel == 4 && eventNLO.jetPid == -5) newDYcategory_1 = 1;
+    FillHist("definitionStudy/oldcategory_newcategory_1", oldDYcategory, newDYcategory_1, map_weight[""], 3,0,3, 3,0,3);
+    int newDYcategory_2 = 2;
+    if(eventNLO.channel == 4 && jet0->partonFlavour() == 5) newDYcategory_2 = 0;
+    else if(eventNLO.channel == 4 && jet0->partonFlavour() == -5) newDYcategory_2 = 1;
+    FillHist("definitionStudy/oldcategory_newcategory", oldDYcategory, newDYcategory_2, map_weight[""], 3,0,3, 3,0,3);
 
     FillHist(prefix+hprefix+"bpartonFlavour", jet0->partonFlavour(), map_weight[""], 50,-25,25);
     FillHist(prefix+hprefix+"flavourKtjet_bdR", jet0->DeltaR(eventNLO.jet), map_weight[""], 100,0,10);
@@ -852,6 +866,24 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
       FillHist("definitionStudy/consistent_flavourKtjetphi_bphi", eventNLO.jet.Phi(), jet0->Phi(), map_weight[""], 32,-3.2,3.2, 32,-3.2,3.2);
       FillHist(prefix+hprefix+"consistent_bCharge"+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
       FillHist(prefix+hprefix+"consistent_costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+      double flavKtPID_costheta = GetCosThetaRecoil(lepton0, lepton1, jet0, -eventNLO.jetPid);
+      double partonFlav_costheta = GetCosThetaRecoil(lepton0, lepton1, jet0, -jet0->partonFlavour());
+      FillHist("definitionStudy/dyb_consistent_test_costhetaRecoil", dimass, fabs(bcharge), flavKtPID_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+      FillHist("definitionStudy/dyB_consistent_test_costhetaRecoil", dimass, fabs(bcharge), partonFlav_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+      if(lhe_b0){
+        FillHist("definitionStudy/consistent_lheb0_bPID", jet0->partonFlavour() * lhe_b0->ID(), map_weight[""], 60,-30,30);
+        FillHist("definitionStudy/consistent_lheb0_bdR", jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,10);
+        FillHist("definitionStudy/consistent_lheb0_bdpt", jet0->Pt() - lhe_b0->Pt(), map_weight[""], 200,-100,100);
+        FillHist("definitionStudy/consistent_lheb0_bdptRatio", (jet0->Pt() - lhe_b0->Pt()) / jet0->Pt(), map_weight[""], 200,-10,10);
+        FillHist("definitionStudy/consistent_lheb0_bdR", jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,10);
+        FillHist("definitionStudy/consistent_flavourKtjet_lheb0_bdR", (jet0->DeltaR(eventNLO.jet) < jet0->DeltaR(*lhe_b0)? -jet0->DeltaR(eventNLO.jet): jet0->DeltaR(*lhe_b0)), map_weight[""], 200,-5,5);
+        FillHist("definitionStudy/consistent_flavourKtjet_lheb0_bdR2", jet0->DeltaR(eventNLO.jet), jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,5, 100,0,5);
+        FillHist("definitionStudy/dyb_consistent_test2_costhetaRecoil", dimass, fabs(bcharge), flavKtPID_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+        FillHist("definitionStudy/dyB_consistent_test2_costhetaRecoil", dimass, fabs(bcharge), partonFlav_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+        double lheb0_costheta = GetCosThetaRecoil(lepton0, lepton1, jet0, -lhe_b0->ID());
+        FillHist("definitionStudy/consistent_test_costhetaRecoil", dimass, fabs(bcharge), lheb0_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+        FillHist("definitionStudy/consistent_test2_costhetaRecoil", dimass, fabs(bcharge), lheb0_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+      }
     }else if(eventNLO.jetPid * jet0->partonFlavour() == -25){
       FillHist("definitionStudy/inconsistent_p0p1_ID", lhe_p0.ID() * lhe_p1.ID(), map_weight[""], 600,-150,450);
       FillHist("definitionStudy/inconsistent_bpartonFlavour", jet0->partonFlavour(), map_weight[""], 50,-25,25);
@@ -870,6 +902,24 @@ void dybAnalyzer::executeEventWithParameter(TString channel, TString option, uns
       FillHist("definitionStudy/inconsistent_flavourKtjetphi_bphi", eventNLO.jet.Phi(), jet0->Phi(), map_weight[""], 32,-3.2,3.2, 32,-3.2,3.2);
       FillHist(prefix+hprefix+"inconsistent_bCharge"+suffix, (bcharge < 0? -0.5: 0.5), map_weight, 2,-1,1);
       FillHist(prefix+hprefix+"inconsistent_costhetaRecoil"+suffix, dimass, fabs(bcharge), costhetaRecoil, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+      double flavKtPID_costheta = GetCosThetaRecoil(lepton0, lepton1, jet0, -eventNLO.jetPid);
+      double partonFlav_costheta = GetCosThetaRecoil(lepton0, lepton1, jet0, -jet0->partonFlavour());
+      FillHist("definitionStudy/dyb_inconsistent_test_costhetaRecoil", dimass, fabs(bcharge), flavKtPID_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+      FillHist("definitionStudy/dyB_inconsistent_test_costhetaRecoil", dimass, fabs(bcharge), partonFlav_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+      if(lhe_b0){
+        FillHist("definitionStudy/inconsistent_lheb0_bPID", jet0->partonFlavour() * lhe_b0->ID(), map_weight[""], 60,-30,30);
+        FillHist("definitionStudy/inconsistent_lheb0_bdR", jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,10);
+        FillHist("definitionStudy/inconsistent_lheb0_bdpt", jet0->Pt() - lhe_b0->Pt(), map_weight[""], 200,-100,100);
+        FillHist("definitionStudy/inconsistent_lheb0_bdptRatio", (jet0->Pt() - lhe_b0->Pt()) / jet0->Pt(), map_weight[""], 200,-10,10);
+        FillHist("definitionStudy/inconsistent_lheb0_bdR", jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,10);
+        FillHist("definitionStudy/inconsistent_flavourKtjet_lheb0_bdR", (jet0->DeltaR(eventNLO.jet) < jet0->DeltaR(*lhe_b0)? -jet0->DeltaR(eventNLO.jet): jet0->DeltaR(*lhe_b0)), map_weight[""], 200,-5,5);
+        FillHist("definitionStudy/inconsistent_flavourKtjet_lheb0_bdR2", jet0->DeltaR(eventNLO.jet), jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,5, 100,0,5);
+        FillHist("definitionStudy/dyb_inconsistent_test2_costhetaRecoil", dimass, fabs(bcharge), flavKtPID_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+        FillHist("definitionStudy/dyB_inconsistent_test2_costhetaRecoil", dimass, fabs(bcharge), partonFlav_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+        double lheb0_costheta = GetCosThetaRecoil(lepton0, lepton1, jet0, -lhe_b0->ID());
+        FillHist("definitionStudy/inconsistent_test_costhetaRecoil", dimass, fabs(bcharge), lheb0_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+        FillHist("definitionStudy/inconsistent_test2_costhetaRecoil", dimass, fabs(bcharge), lheb0_costheta, map_weight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 20,-1,1);
+      }
     }
     if(lhe_b0){
       FillHist(prefix+hprefix+"lheb0_bdR", jet0->DeltaR(*lhe_b0), map_weight[""], 100,0,10);
@@ -1717,15 +1767,19 @@ void dybAnalyzer::executeEventGen(){
     if(IsNominalRun && fMiNNLOReweighter && b.ID() != 0){
       double costhetaRecoil_lhe_b0 = GetCosThetaRecoil((Particle*)&lhe_l0, (Particle*)&lhe_l1, (Particle*)&b, (b.ID() < 0? 1: -1));
       double costhetaRecoil_flavourKt = GetCosThetaRecoil((Particle*)&lhe_l0, (Particle*)&lhe_l1, (Particle*)&eventNLO.jet, (eventNLO.jetPid < 0? 1: -1));
+      double costhetaRecoil_lhe_b0_Kt = GetCosThetaRecoil((Particle*)&lhe_l0, (Particle*)&lhe_l1, (Particle*)&b, (eventNLO.jetPid < 0? 1: -1));
+      double costhetaRecoil_flavourKt_b0 = GetCosThetaRecoil((Particle*)&lhe_l0, (Particle*)&lhe_l1, (Particle*)&eventNLO.jet, (b.ID() < 0? 1: -1));
       if(lhe_prefix.Contains("sig")){
         FillHist("lhe/test_costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_lhe_b0, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
-        FillHist("lhe/test2_costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_lhe_b0, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/test2_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_lhe_b0_Kt, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/test3_costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_flavourKt_b0, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/test4_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_flavourKt, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
       }
       if(eventNLO.channel == 4){
         FillHist("lhe/dyb_test_costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_lhe_b0, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
         FillHist("lhe/dyB_test_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_flavourKt, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
-        FillHist("lhe/dyb_test2_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_lhe_b0, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
-        FillHist("lhe/dyB_test2_costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_flavourKt, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/dyb_test2_costhetaRecoil", dimass_lhe, (eventNLO.jetPid < 0? 1: -1), costhetaRecoil_lhe_b0_Kt, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
+        FillHist("lhe/dyB_test2_costhetaRecoil", dimass_lhe, (b.ID() < 0? 1: -1), costhetaRecoil_flavourKt_b0, genweight, afb_mbinnum,(double*)afb_mbin, afb_chbinnum,(double*)afb_chbin, 200,-1,1);
       }
     }
 
